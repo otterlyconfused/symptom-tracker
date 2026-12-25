@@ -4,7 +4,7 @@
 @source "../js";
 
 @theme {
-  --color-surface: #0b3b40;
+  --color-surface: #073e50;
   --color-ink: #edf3f2;
 }
 
@@ -21,4 +21,10 @@
     calc(env(safe-area-inset-right) + 1.25rem)
     calc(env(safe-area-inset-bottom) + 1.5rem)
     calc(env(safe-area-inset-left) + 1.25rem);
+}
+
+/* Soft paper-like grain over the background color. Drawn in code, so it works offline. */
+@utility bg-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .95 0 0 0 0 1 .9 0 0 0 -.33'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
 }
