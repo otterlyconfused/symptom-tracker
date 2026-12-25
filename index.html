@@ -53,9 +53,16 @@
       <h1 class="mt-2 text-3xl">Log Symptoms</h1>
       <p id="nothing-yet" class="mt-4 text-lg text-muted" hidden>Add the symptoms you want to track. Categories are optional, for grouping them.</p>
       <div class="mt-3 flex gap-8">
-        <button id="add-category" type="button" class="min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50">Add A Category</button>
-        <button id="add-symptom" type="button" class="min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50">Add A Symptom</button>
+        <button id="add-category" type="button" aria-expanded="false" aria-controls="name-form" class="min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50">Add A Category</button>
+        <button id="add-symptom" type="button" aria-expanded="false" aria-controls="name-form" class="min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50">Add A Symptom</button>
       </div>
+      <form id="name-form" class="mt-2 rounded-2xl border border-line bg-panel focus-within:border-muted" hidden>
+        <input name="name" required maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="done" class="block h-16 w-full bg-transparent px-4 text-lg outline-none placeholder:text-muted">
+        <div class="flex items-center justify-between gap-3 pl-4">
+          <select name="category" aria-label="Category (optional)" class="h-12 min-w-0 appearance-none truncate bg-transparent text-base text-muted underline underline-offset-4"></select>
+          <button type="submit" class="ml-auto min-h-12 shrink-0 px-4 text-lg active:opacity-50">Add Now +</button>
+        </div>
+      </form>
       <div id="uncategorized" class="mt-3 flex flex-wrap gap-2.5" hidden></div>
       <ul id="categories" class="mt-4"></ul>
       <div id="recent" class="mt-6" hidden>
@@ -160,20 +167,6 @@
       <button id="entry-cancel" type="button" class="mt-1 min-h-12 w-full text-lg active:opacity-50">Cancel</button>
       <button id="entry-delete" type="button" class="min-h-12 w-full text-base text-danger active:opacity-50" hidden>Delete entry</button>
       <button id="symptom-remove" type="button" class="min-h-12 w-full text-base text-muted active:opacity-50" hidden>Remove from my list</button>
-    </form>
-  </dialog>
-
-  <dialog id="name-dialog" aria-labelledby="name-title" class="fixed inset-x-0 top-[22dvh] bottom-auto mx-auto my-0 w-[calc(100%-2.5rem)] max-w-md rounded-3xl border border-line bg-surface text-ink backdrop:bg-black/70">
-    <form id="name-form" class="p-5">
-      <h2 id="name-title" class="text-xl wrap-anywhere"></h2>
-      <input name="name" required maxlength="40" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-labelledby="name-title" autofocus class="mt-4 h-12 w-full min-w-0 appearance-none rounded-xl border border-line bg-panel px-3 text-base placeholder:text-muted">
-      <label id="name-category" class="mt-4 block text-base" hidden>Category (optional)
-        <select name="category" class="mt-1.5 h-12 w-full min-w-0 appearance-none rounded-xl border border-line bg-panel px-3 text-base"></select>
-      </label>
-      <div class="mt-5 grid grid-cols-2 gap-3">
-        <button id="name-cancel" type="button" class="min-h-12 rounded-xl border border-line text-lg active:opacity-50">Cancel</button>
-        <button type="submit" class="min-h-12 rounded-xl bg-ink text-lg text-surface active:opacity-70">Add</button>
-      </div>
     </form>
   </dialog>
 

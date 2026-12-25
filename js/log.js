@@ -171,22 +171,38 @@ document.getElementById('symptom-remove').addEventListener('click', async () => 
 
 // Adding symptoms and categories
 
-const nameDialog = document.getElementById('name-dialog');
 const nameForm = document.getElementById('name-form');
 let onName;
+let nameOpener;
 
-// Asks for a name. For a symptom, also offers the categories, if there are any.
-function askName({ title, placeholder, pickFrom = [], picked, action }) {
+function closeName() {
+  nameForm.hidden = true;
+  nameOpener?.setAttribute('aria-expanded', 'false');
+  nameOpener = undefined;
+  onName = undefined;
+}
+addEventListener('hashchange', closeName);
+
+// Opens the typing space under the links, or closes it if this link opened it.
+// For a symptom, it also offers the categories, if there are any.
+function askName(opener, { placeholder, pickFrom = [], picked, action }) {
+  const wasOpen = nameOpener === opener;
+  closeName();
+  if (wasOpen) return;
   nameForm.reset();
-  document.getElementById('name-title').textContent = title;
-  nameForm.elements.name.placeholder = placeholder;
-  nameForm.elements.category.replaceChildren(
+  const { name: input, category: picker } = nameForm.elements;
+  input.placeholder = placeholder;
+  input.setAttribute('aria-label', placeholder);
+  picker.replaceChildren(
     el('option', { value: '' }, 'No category'),
     ...pickFrom.map(({ id, name }) => el('option', { value: id, selected: id === picked }, name)),
   );
-  document.getElementById('name-category').hidden = pickFrom.length === 0;
+  picker.hidden = pickFrom.length === 0;
   onName = action;
-  nameDialog.showModal();
+  nameOpener = opener;
+  opener.setAttribute('aria-expanded', 'true');
+  nameForm.hidden = false;
+  input.focus();
 }
 
 nameForm.addEventListener('submit', async (event) => {
@@ -203,8 +219,6 @@ nameForm.addEventListener('submit', async (event) => {
   }
 });
 
-document.getElementById('name-cancel').addEventListener('click', () => nameDialog.close());
-
 const sameName = (name) => (item) => item.name.toLowerCase() === name.toLowerCase();
 
 async function showCategory(id) {
@@ -214,20 +228,18 @@ async function showCategory(id) {
   document.getElementById(`symptoms-${id}`).parentElement.scrollIntoView({ block: 'nearest' });
 }
 
-document.getElementById('add-category').addEventListener('click', () => askName({
-  title: 'Add A Category',
+document.getElementById('add-category').addEventListener('click', (event) => askName(event.currentTarget, {
   placeholder: 'Category name',
   action: async (name) => {
     const existing = categories.find(sameName(name));
     const category = existing ?? await save('categories', { name });
     await showCategory(category.id);
-    nameDialog.close();
+    closeName();
     toast(existing ? `${category.name} is already there` : `${category.name} added`);
   },
 }));
 
-document.getElementById('add-symptom').addEventListener('click', () => askName({
-  title: 'Add A Symptom',
+document.getElementById('add-symptom').addEventListener('click', (event) => askName(event.currentTarget, {
   placeholder: 'Symptom name',
   pickFrom: categories,
   picked: [...openCategories].at(-1), // most likely the one being filled
@@ -236,7 +248,7 @@ document.getElementById('add-symptom').addEventListener('click', () => askName({
     const existing = group.find(sameName(name));
     if (!existing) await save('symptoms', { name, categoryId });
     await (categoryId ? showCategory(categoryId) : showLog());
-    nameDialog.close();
+    closeName();
     toast(existing ? `${existing.name} is already there` : `${name} added`);
   },
 }));
