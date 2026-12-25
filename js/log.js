@@ -281,23 +281,20 @@ function openEntry({ symptom, category, entry }) {
   document.getElementById('entry-name').textContent = entry?.name ?? symptom.name;
   document.getElementById('entry-delete').hidden = !entry;
   fillRelated(entry?.symptomId ?? symptom.id, entry?.related ?? []);
-  updateSaveButton();
   setPain(entry ? entry.pain : symptom.pain ?? soundsLikePain(symptom.name));
   sheet.showModal();
   sheet.scrollTop = 0;
 }
 
-function updateSaveButton() {
-  document.getElementById('entry-save').disabled = !form.elements.rating.value;
-}
-
-form.addEventListener('change', updateSaveButton);
-
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const button = document.getElementById('entry-save');
   if (button.disabled) return;
-  button.disabled = true;
+  if (!form.elements.rating.value) {
+    alert('Pick a number from 1 to 10 first.');
+    return;
+  }
+  button.disabled = true; // so a double tap can't save it twice
   const { symptom, category, entry, openedAt } = editing;
   const { date, time, rating } = form.elements;
   // A new entry gets the moment it is saved, unless another day or time was picked.
@@ -323,7 +320,8 @@ form.addEventListener('submit', async (event) => {
     await showLog();
   } catch (error) {
     failed(error);
-    updateSaveButton();
+  } finally {
+    button.disabled = false;
   }
 });
 
