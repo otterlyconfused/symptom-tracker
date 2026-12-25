@@ -68,7 +68,8 @@ async function showRecent() {
     },
     el('span', { class: 'min-w-0' },
       el('span', { class: 'block truncate text-lg' }, entry.name),
-      el('span', { class: 'block truncate text-sm text-muted' }, [dayName(entry.date), timeName(entry.time), entry.note].filter(Boolean).join(' · '))),
+      el('span', { class: 'block truncate text-sm text-muted' }, `${dayName(entry.date)} · ${timeName(entry.time)}`),
+      entry.note ? el('span', { class: 'block truncate text-sm text-muted' }, entry.note) : null),
     el('span', { class: 'grid size-10 shrink-0 place-items-center rounded-full border border-line text-base', 'aria-label': `Severity ${entry.severity} of 5` }, String(entry.severity))))));
 }
 
@@ -77,11 +78,7 @@ const dateValue = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-$
 const timeValue = (date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 
 function dayName(value) {
-  const today = new Date();
-  const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
-  if (value === dateValue(today)) return 'Today';
-  if (value === dateValue(yesterday)) return 'Yesterday';
-  return new Date(`${value}T12:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  return new Date(`${value}T12:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 function timeName(value) {
@@ -95,8 +92,8 @@ const form = document.getElementById('entry-form');
 let editing;
 
 function openEntry({ symptom, category, entry }) {
-  editing = { symptom, category, entry };
   const now = new Date();
+  editing = { symptom, category, entry, openedAt: now };
   form.reset();
   form.elements.date.value = entry?.date ?? dateValue(now);
   form.elements.time.value = entry?.time ?? timeValue(now);
@@ -121,8 +118,14 @@ form.addEventListener('submit', async (event) => {
   const button = document.getElementById('entry-save');
   if (button.disabled) return;
   button.disabled = true;
-  const { symptom, category, entry } = editing;
+  const { symptom, category, entry, openedAt } = editing;
   const { date, time, severity, note } = form.elements;
+  // A new entry gets the moment it is saved, unless another day or time was picked.
+  if (!entry && date.value === dateValue(openedAt) && time.value === timeValue(openedAt)) {
+    const now = new Date();
+    date.value = dateValue(now);
+    time.value = timeValue(now);
+  }
   try {
     await save('entries', {
       ...(entry ?? { type: 'symptom', symptomId: symptom.id, name: symptom.name, category: category?.name ?? null }),
@@ -226,7 +229,7 @@ nameForm.addEventListener('submit', async (event) => {
   }
 });
 
-// Tapping Add Now keeps the typing space focused, so the keyboard stays up.
+// Tapping Save keeps the typing space focused, so the keyboard stays up.
 nameForm.querySelector('button').addEventListener('mousedown', (event) => event.preventDefault());
 
 const sameName = (name) => (item) => item.name.toLowerCase() === name.toLowerCase();
