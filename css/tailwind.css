@@ -3,9 +3,17 @@
 @source "../index.html";
 @source "../js";
 
+@font-face {
+  font-family: "Great Vibes";
+  src: url("../vendor/great-vibes/great-vibes.woff2") format("woff2");
+  font-display: block;
+}
+
 @theme {
   --color-surface: #001d34;
   --color-ink: #edf3f2;
+  /* Calligraphy for headings. */
+  --font-script: "Great Vibes", "Snell Roundhand", cursive;
 }
 
 @layer base {

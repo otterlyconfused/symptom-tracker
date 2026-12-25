@@ -41,6 +41,7 @@ Plain HTML and JavaScript modules, styled with Tailwind CSS v4. There is no pack
 - `scripts/build-css.sh`: builds the CSS. It downloads Tailwind into the gitignored `.tools/` folder the first time.
 - `sw.js`: offline support. Add every new app file to `APP_FILES`, or it may be missing offline.
 - `manifest.webmanifest`, `icons/`: Home Screen name and icon
+- `vendor/great-vibes/`: the calligraphy font for headings (`font-script`), with its license. The welcome heading is an SVG in `index.html`, because its W has a hand-drawn swirl.
 
 Rules:
 
