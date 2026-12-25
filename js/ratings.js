@@ -12,7 +12,7 @@ const level = (rating, group, can, distraction) => ({ rating, group, can, distra
 
 export const RATINGS = [
   level(1, 'Mild', 'I can do everything as usual', 'I barely notice the pain'),
-  level(2, 'Mild', 'I can do everything, but I notice it', 'I forget about it when I focus'),
+  level(2, 'Mild', 'I can do everything, but I notice it', 'I forget about it when I focus on something else'),
   level(3, 'Mild', 'I can do everything with extra effort', 'It distracts me sometimes'),
   level(4, 'Mild', 'I can do my usual activities, but slower', 'It distracts me often, but I can tune it out'),
   level(5, 'Moderate', 'I have to stop or skip some activities', 'I can only ignore it if I focus on something else'),
