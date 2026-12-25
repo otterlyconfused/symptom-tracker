@@ -32,7 +32,11 @@ export function readBackup(text) {
       // Backups made before active symptoms existed don't have these.
       && [undefined, true, false].includes(record.active)
       && (record.endDate === undefined ? record.endTime === undefined
-        : /^\d{4}-\d\d-\d\d$/.test(record.endDate) && /^\d\d:\d\d$/.test(record.endTime)),
+        : /^\d{4}-\d\d-\d\d$/.test(record.endDate) && /^\d\d:\d\d$/.test(record.endTime))
+      // Nor these, from before Update existed.
+      && (record.ratings === undefined || (Array.isArray(record.ratings) && record.ratings.length > 0
+        && record.ratings.every((item) => item && findRating(item.rating)
+          && /^\d{4}-\d\d-\d\d$/.test(item.date) && /^\d\d:\d\d$/.test(item.time)))),
     categories: () => true,
     symptoms: (record) => isTextOrNull(record.categoryId),
   };

@@ -1,8 +1,11 @@
 import { getAll, save } from './db.js';
 import { el, toast } from './dom.js';
+import { openUpdate } from './log.js';
+import { findRating, ratingsOf } from './ratings.js';
 import { dateValue, isActive, minuteOf, monthDay, offsetAt, readWhen, setWhen, timeName, timeValue, typeOver } from './when.js';
 
-// The symptoms happening now, on the home page. Logging one makes it active. End asks when
+// The symptoms happening now, on the home page. Logging one makes it active. Update adds a
+// rating at a new time, in the same sheet as logging, and keeps the earlier ones. End asks when
 // it ended, on the page, and then it is part of the history.
 
 const section = document.getElementById('active-section');
@@ -26,10 +29,14 @@ export async function showActive() {
 function activeRow(entry) {
   const day = entry.date === dateValue(new Date()) ? '' : `${monthDay(entry.date)}, `;
   const row = el('li', { class: 'border-b border-line last:border-0' },
-    el('div', { class: 'flex min-h-17 items-center gap-5' },
+    el('div', { class: 'flex min-h-17 items-center gap-5 py-2' },
       el('div', { class: 'min-w-0 flex-1' },
         el('p', { class: 'text-xl leading-snug wrap-anywhere capitalize' }, entry.name),
+        el('p', { class: 'text-base' }, `${entry.rating} · ${findRating(entry.rating).group}`),
         el('p', { class: 'text-base text-muted' }, `Since ${day}${timeName(entry.time)}`)),
+      el('button', {
+        type: 'button', class: LINK, 'aria-label': `Update: ${entry.name}`, on: { click: () => openUpdate(entry, showActive) },
+      }, 'Update'),
       el('button', {
         type: 'button',
         class: `${LINK} min-w-11 text-right`,
@@ -72,6 +79,7 @@ function endPanel(entry) {
     const endUtcOffset = offsetAt(endDate, endTime);
     const end = minuteOf({ date: endDate, time: endTime, utcOffset: endUtcOffset });
     const problem = end < minuteOf(entry) ? 'That’s before it started. When did it end?'
+      : end < minuteOf(ratingsOf(entry).at(-1)) ? 'That’s before your last update. When did it end?'
       : end > Date.now() / 60000 ? 'That hasn’t happened yet. When did it end?' : '';
     if (problem) {
       question.textContent = problem;

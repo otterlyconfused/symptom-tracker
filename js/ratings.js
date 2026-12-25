@@ -25,3 +25,7 @@ export const RATINGS = [
 ];
 
 export const findRating = (rating) => RATINGS.find((item) => item.rating === rating);
+
+// Every rating an entry has had, in order of time. The first is from when the symptom
+// started, and Update adds the rest. One that was never updated may have no list.
+export const ratingsOf = ({ ratings, rating, date, time, utcOffset }) => ratings ?? [{ rating, date, time, utcOffset }];

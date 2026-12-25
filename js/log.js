@@ -1,6 +1,6 @@
 import { getAll, recentEntries, remove, save, updateSymptom } from './db.js';
 import { el, toast } from './dom.js';
-import { findRating, RATINGS } from './ratings.js';
+import { findRating, RATINGS, ratingsOf } from './ratings.js';
 import { closeOnSwipeDown } from './swipe.js';
 import { dateValue, dayName, isActive, minuteOf, monthDay, offsetAt, readWhen, setWhen, timeName, timeValue, typeOver } from './when.js';
 
@@ -56,8 +56,12 @@ function symptomRow(symptom, category) {
       el('button', {
         type: 'button',
         class: 'min-h-12 min-w-0 flex-1 text-left text-lg leading-snug wrap-anywhere active:opacity-50',
-        // One that is already active opens as it was logged, so it isn't logged twice.
-        on: { click: () => openEntry({ symptom, category, entry: activeEntries.get(symptom.id) }) },
+        // One that is already active gets a new rating, so it isn't logged twice.
+        on: { click: () => {
+          const entry = activeEntries.get(symptom.id);
+          if (entry) openUpdate(entry, showLog);
+          else openEntry({ symptom, category });
+        } },
       }, symptom.name),
       el('div', { class: '-mr-1.5 flex shrink-0 text-sm' },
         link('Rename', () => togglePanel(row, 'rename', () => renamePanel(symptom, category))),
@@ -238,23 +242,37 @@ ratingList.addEventListener('click', (event) => {
   if (event.target.matches('input')) setFolded(!isFolded());
 });
 
-function openEntry({ symptom, category, entry }) {
+// The same sheet, for adding a rating at a new time to a symptom that is active.
+export function openUpdate(entry, onSaved) {
+  openEntry({ entry, isUpdate: true, onSaved });
+}
+
+// Without isUpdate, an entry opens to be corrected: when it started, and its latest rating.
+function openEntry({ symptom, category, entry, isUpdate = false, onSaved = showLog }) {
   const now = new Date();
-  editing = { symptom, category, entry, openedAt: now };
+  editing = { symptom, category, entry, isUpdate, onSaved, openedAt: now };
   form.reset();
-  setWhen(form.elements.date, entry?.date ?? dateValue(now));
-  setWhen(form.elements.time, entry?.time ?? timeValue(now));
-  if (entry) form.elements.rating.value = String(entry.rating);
+  setWhen(form.elements.date, entry && !isUpdate ? entry.date : dateValue(now));
+  setWhen(form.elements.time, entry && !isUpdate ? entry.time : timeValue(now));
+  showProblem('');
+  if (entry && !isUpdate) form.elements.rating.value = String(entry.rating);
   document.getElementById('entry-category').textContent = [entry ? entry.category : category?.name, entry?.active && 'Active'].filter(Boolean).join(' · ');
   document.getElementById('entry-name').textContent = entry?.name ?? symptom.name;
-  document.getElementById('entry-delete').hidden = !entry;
+  document.getElementById('entry-delete').hidden = !entry || isUpdate;
   updateSaveButton();
   sheet.showModal();
-  setFolded(Boolean(entry));
+  setFolded(Boolean(entry) && !isUpdate);
 }
 
 typeOver(form.elements.date);
 typeOver(form.elements.time);
+
+// Says why the day and time can't be saved.
+function showProblem(text) {
+  const problem = document.getElementById('entry-problem');
+  problem.textContent = text;
+  problem.hidden = !text;
+}
 
 function updateSaveButton() {
   document.getElementById('entry-save').disabled = !form.elements.rating.value;
@@ -273,31 +291,46 @@ form.addEventListener('submit', async (event) => {
     form.elements[date ? 'time' : 'date'].focus();
     return;
   }
-  const { symptom, category, entry, openedAt } = editing;
-  const utcOffset = entry && entry.date === date && entry.time === time ? entry.utcOffset : offsetAt(date, time);
-  // It can't start after it ended.
-  if (entry?.endDate && minuteOf({ date, time, utcOffset }) > minuteOf({ date: entry.endDate, time: entry.endTime, utcOffset: entry.endUtcOffset })) {
-    form.elements.time.setAttribute('aria-invalid', 'true');
-    return;
-  }
-  button.disabled = true;
-  // A new entry gets the moment it is saved, unless another day or time was typed.
-  if (!entry && date === dateValue(openedAt) && time === timeValue(openedAt)) {
+  const { symptom, category, entry, isUpdate, onSaved, openedAt } = editing;
+  // Something new gets the moment it is saved, unless another day or time was typed.
+  if ((!entry || isUpdate) && date === dateValue(openedAt) && time === timeValue(openedAt)) {
     const now = new Date();
     date = dateValue(now);
     time = timeValue(now);
   }
+  const isSameStart = entry && !isUpdate && entry.date === date && entry.time === time;
+  const when = { date, time, utcOffset: isSameStart ? entry.utcOffset : offsetAt(date, time) };
+  const picked = { ...when, rating: Number(rating.value) };
+
+  let record;
+  let problem = '';
+  if (isUpdate) {
+    if (minuteOf(when) < minuteOf(entry)) problem = 'That’s before it started.';
+    else if (minuteOf(when) > Date.now() / 60000) problem = 'That hasn’t happened yet.';
+    const ratings = [...ratingsOf(entry), picked].sort((a, b) => minuteOf(a) - minuteOf(b));
+    record = { ...entry, rating: ratings.at(-1).rating, ratings };
+  } else if (entry) {
+    const [first, ...updates] = ratingsOf(entry);
+    if (updates.length && minuteOf(when) > minuteOf(updates[0])) problem = 'That’s after it was updated.';
+    else if (entry.endDate && minuteOf(when) > minuteOf({ date: entry.endDate, time: entry.endTime, utcOffset: entry.endUtcOffset })) {
+      problem = 'That’s after it ended.';
+    }
+    const ratings = [{ ...first, ...when }, ...updates];
+    ratings.push({ ...ratings.pop(), rating: picked.rating });
+    record = { ...entry, ...picked, ratings };
+  } else {
+    record = {
+      type: 'symptom', active: true, symptomId: symptom.id, name: symptom.name, category: category?.name ?? null, ...picked, ratings: [picked],
+    };
+  }
+  showProblem(problem);
+  if (problem) return;
+  button.disabled = true;
   try {
-    await save('entries', {
-      ...(entry ?? { type: 'symptom', active: true, symptomId: symptom.id, name: symptom.name, category: category?.name ?? null }),
-      rating: Number(rating.value),
-      date,
-      time,
-      utcOffset: entry ? utcOffset : offsetAt(date, time),
-    });
+    await save('entries', record);
     sheet.close();
-    toast(entry ? 'Changes saved' : `${symptom.name} saved`);
-    await showLog();
+    toast(isUpdate ? `${entry.name} updated` : entry ? 'Changes saved' : `${symptom.name} saved`);
+    await onSaved();
   } catch (error) {
     failed(error);
     updateSaveButton();

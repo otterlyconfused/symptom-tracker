@@ -3,7 +3,8 @@
 // entries:    { id, type: 'symptom', symptomId, name, category, rating (1-10),
 //               date: 'YYYY-MM-DD', time: 'HH:MM', utcOffset (minutes),
 //               active (true until it is ended), endDate, endTime, endUtcOffset (once ended),
-//               createdAt, updatedAt }
+//               ratings: [{ rating, date, time, utcOffset }] (every rating, in order of time; rating
+//               above is the latest one, and this may be missing), createdAt, updatedAt }
 // categories: { id, name, createdAt, updatedAt }
 // symptoms:   { id, name, categoryId, createdAt, updatedAt }
 //
