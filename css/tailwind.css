@@ -1,0 +1,24 @@
+/* Source styles. Run scripts/build-css.sh to generate styles.css. */
+@import "tailwindcss" source(none);
+@source "../index.html";
+@source "../js";
+
+@theme {
+  --color-surface: light-dark(#f6f8f8, #101616);
+  --color-ink: light-dark(#172121, #edf3f2);
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+}
+
+/* Page padding that stays clear of the screen cutout and home bar. */
+@utility p-safe {
+  padding:
+    calc(env(safe-area-inset-top) + 1.5rem)
+    calc(env(safe-area-inset-right) + 1.25rem)
+    calc(env(safe-area-inset-bottom) + 1.5rem)
+    calc(env(safe-area-inset-left) + 1.25rem);
+}

@@ -4,6 +4,9 @@ notes/
 CLAUDE.local.md
 .env*
 
+# Downloaded build tools
+.tools/
+
 # Exported health data
 backups/
 *backup*.json

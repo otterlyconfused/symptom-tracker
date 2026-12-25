@@ -33,14 +33,20 @@ You have standing permission to commit and push to `main` in this repo. Don't as
 
 ## Technical setup
 
-Plain HTML, CSS and JavaScript modules, with no build step, package manager or framework. GitHub Pages serves the repo root from `main`. To preview, serve the repo root with any static file server.
+Plain HTML and JavaScript modules, styled with Tailwind CSS v4. There is no package manager or framework, and Node is not needed. The only build step is the CSS. GitHub Pages serves the repo root from `main` and builds nothing itself, so the generated CSS is committed. To preview, serve the repo root with any static file server.
 
 - `index.html`, `css/`, `js/`: the app
+- `css/tailwind.css`: Tailwind source, with the theme colors and custom utilities. Edit this one.
+- `css/styles.css`: generated. Never edit it by hand.
+- `scripts/build-css.sh`: builds the CSS. It downloads Tailwind into the gitignored `.tools/` folder the first time.
 - `sw.js`: offline support. Add every new app file to `APP_FILES`, or it may be missing offline.
 - `manifest.webmanifest`, `icons/`: Home Screen name and icon
 
 Rules:
 
+- Run `scripts/build-css.sh` after changing any class name or `css/tailwind.css`, and commit the result. Without this, new styles silently don't appear.
+- Write class names out in full in `index.html` or `js/`. Tailwind can't find names assembled from pieces, such as `bg-${color}-500`. If classes go anywhere else, add an `@source` line.
+- Put shared colors in `@theme` as `light-dark()` pairs, so dark mode works without `dark:` variants.
 - Use relative URLs (`js/app.js`, not `/js/app.js`). The live app is in a subfolder.
 - Libraries are fine when they save real work, such as charts. Save a copy in `vendor/`; never load from a CDN.
 - Only Safari on current iOS matters, so use modern web features freely.
@@ -72,10 +78,11 @@ Entries exist only on the phone, in IndexedDB. There is no server copy, so losin
 
 ## Before you push
 
-1. Open the app in a preview at phone size and use what you changed, in light and dark mode.
-2. Check the browser console for errors.
-3. If you touched storage, check that existing entries survive a reload and any migration.
-4. If you added files, check that the app still opens offline.
-5. Check the staged diff and commit message against the global rule above.
+1. Run `scripts/build-css.sh`, so the committed CSS is current.
+2. Open the app in a preview at phone size and use what you changed, in light and dark mode.
+3. Check the browser console for errors.
+4. If you touched storage, check that existing entries survive a reload and any migration.
+5. If you added files, check that the app still opens offline.
+6. Check the staged diff and commit message against the global rule above.
 
 Keep this file up to date as decisions are made, including the status above.
