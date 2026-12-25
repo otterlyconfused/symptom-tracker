@@ -3,12 +3,14 @@
 // entries:    { id, type: 'symptom', symptomId, name, category, rating (1-10),
 //               date: 'YYYY-MM-DD', time: 'HH:MM', utcOffset (minutes),
 //               active (true until it is ended), endDate, endTime, endUtcOffset (once ended),
-//               createdAt, updatedAt }
+//               ratings: [{ rating, date, time, utcOffset }] (every rating it has had, oldest first;
+//               rating is always the latest), createdAt, updatedAt }
 // categories: { id, name, createdAt, updatedAt }
 // symptoms:   { id, name, categoryId, createdAt, updatedAt }
 //
 // The ratings are explained in ratings.js.
 // Entries from before active symptoms existed have no active or end fields. They count as over.
+// Entries from before rating changes were kept have no ratings (see ratingsOf in ratings.js).
 // category and categoryId are null for a symptom without a category.
 // The app comes with no categories or symptoms. The person adds them all.
 // date and time are the local clock at the entry, so travel never moves an entry

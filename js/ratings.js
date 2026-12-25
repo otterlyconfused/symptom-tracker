@@ -1,3 +1,5 @@
+import { dateValue, minuteOf, monthDay, offsetAt, timeName, timeValue } from './when.js';
+
 // One 1 to 10 rating that ties each number to daily function. Entries store the
 // number. The wording can be polished, but what a number means can't change.
 //
@@ -25,3 +27,32 @@ export const RATINGS = [
 ];
 
 export const findRating = (rating) => RATINGS.find((item) => item.rating === rating);
+
+// Every rating an entry has had, oldest first, each with when it began. The first began when
+// the symptom did. Entries from before changes were kept have only one.
+export const ratingsOf = ({ ratings, rating, date, time, utcOffset }) => ratings ?? [{ rating, date, time, utcOffset }];
+
+const CORRECTION = 5; // minutes in which a new rating fixes the last one instead of following it
+
+// The ratings after a new one is picked now. Once a symptom has ended, it only fixes the last one.
+export function withRating(entry, rating) {
+  const ratings = ratingsOf(entry);
+  const last = ratings.at(-1);
+  if (rating === last.rating) return ratings;
+  const now = new Date();
+  const date = dateValue(now);
+  const time = timeValue(now);
+  const change = { rating, date, time, utcOffset: offsetAt(date, time) };
+  // For a symptom's first rating, what counts is when it was logged, not when it started.
+  const since = ratings.length > 1 ? minuteOf(last) : Math.max(minuteOf(last), Date.parse(entry.createdAt) / 60000);
+  if (!entry.active || minuteOf(change) - since < CORRECTION) return [...ratings.slice(0, -1), { ...last, rating }];
+  return [...ratings, change];
+}
+
+// Such as "3 at 9:40 AM → 7 at 1:15 PM". Empty if the rating never changed.
+export function ratingChanges(entry) {
+  const ratings = ratingsOf(entry);
+  if (ratings.length < 2) return '';
+  return ratings.map(({ rating, date, time }) => (
+    `${rating} at ${date === entry.date ? '' : `${monthDay(date)}, `}${timeName(time)}`)).join(' → ');
+}

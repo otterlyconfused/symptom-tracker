@@ -1,6 +1,6 @@
 import { getAll, merge, STORES } from './db.js';
 import { toast } from './dom.js';
-import { findRating } from './ratings.js';
+import { findRating, ratingChanges } from './ratings.js';
 
 const FORMAT = 1;
 
@@ -32,7 +32,11 @@ export function readBackup(text) {
       // Backups made before active symptoms existed don't have these.
       && [undefined, true, false].includes(record.active)
       && (record.endDate === undefined ? record.endTime === undefined
-        : /^\d{4}-\d\d-\d\d$/.test(record.endDate) && /^\d\d:\d\d$/.test(record.endTime)),
+        : /^\d{4}-\d\d-\d\d$/.test(record.endDate) && /^\d\d:\d\d$/.test(record.endTime))
+      // Nor these, from before rating changes were kept.
+      && (record.ratings === undefined || (Array.isArray(record.ratings) && record.ratings.length > 0
+        && record.ratings.every((item) => item && findRating(item.rating)
+          && /^\d{4}-\d\d-\d\d$/.test(item.date) && /^\d\d:\d\d$/.test(item.time)))),
     categories: () => true,
     symptoms: (record) => isTextOrNull(record.categoryId),
   };
@@ -51,10 +55,10 @@ export function makeSpreadsheet(entries) {
     .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
     .map((entry) => {
       const { group, can, distraction } = findRating(entry.rating);
-      return [entry.date, entry.time, entry.active ? 'Active' : entry.endDate, entry.endTime, entry.category, entry.name, entry.rating, group, can, distraction];
+      return [entry.date, entry.time, entry.active ? 'Active' : entry.endDate, entry.endTime, entry.category, entry.name, entry.rating, group, can, distraction, ratingChanges(entry)];
     });
   // The mark at the start makes Excel read accents correctly.
-  return `\uFEFF${[['Date', 'Time', 'End Date', 'End Time', 'Category', 'Symptom', 'Rating (1-10)', 'Level', 'What I Could Do', 'How Distracting'], ...rows].map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`;
+  return `\uFEFF${[['Date', 'Time', 'End Date', 'End Time', 'Category', 'Symptom', 'Rating (1-10)', 'Level', 'What I Could Do', 'How Distracting', 'Rating Changes'], ...rows].map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`;
 }
 
 // Opens the share sheet, where the file can be saved or sent.

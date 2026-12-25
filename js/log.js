@@ -1,6 +1,6 @@
 import { getAll, recentEntries, remove, save, updateSymptom } from './db.js';
 import { el, toast } from './dom.js';
-import { findRating, RATINGS } from './ratings.js';
+import { findRating, ratingChanges, RATINGS, ratingsOf, withRating } from './ratings.js';
 import { closeOnSwipeDown } from './swipe.js';
 import { dateValue, dayName, isActive, minuteOf, monthDay, offsetAt, readWhen, setWhen, timeName, timeValue, typeOver } from './when.js';
 
@@ -198,6 +198,7 @@ async function showRecent() {
     el('span', { class: 'flex justify-between gap-4 text-lg' },
       el('span', { class: 'truncate' }, entry.name),
       el('span', { class: 'shrink-0' }, `${entry.rating} · ${group}`)),
+    ratingChanges(entry) ? el('span', { class: 'block text-sm text-muted' }, ratingChanges(entry)) : null,
     ...details.map((detail) => el('span', { class: 'block truncate text-sm text-muted' }, detail))));
   }));
 }
@@ -273,8 +274,11 @@ form.addEventListener('submit', async (event) => {
   }
   const { symptom, category, entry, openedAt } = editing;
   const utcOffset = entry && entry.date === date && entry.time === time ? entry.utcOffset : offsetAt(date, time);
-  // It can't start after it ended.
-  if (entry?.endDate && minuteOf({ date, time, utcOffset }) > minuteOf({ date: entry.endDate, time: entry.endTime, utcOffset: entry.endUtcOffset })) {
+  const start = { date, time, utcOffset };
+  // It can't start after its rating changed or after it ended.
+  const next = entry && (ratingsOf(entry)[1]
+    ?? (entry.endDate && { date: entry.endDate, time: entry.endTime, utcOffset: entry.endUtcOffset }));
+  if (next && minuteOf(start) > minuteOf(next)) {
     form.elements.time.setAttribute('aria-invalid', 'true');
     return;
   }
@@ -285,13 +289,15 @@ form.addEventListener('submit', async (event) => {
     date = dateValue(now);
     time = timeValue(now);
   }
+  if (!entry) Object.assign(start, { date, time, utcOffset: offsetAt(date, time) });
+  const picked = Number(rating.value);
+  const [first, ...changes] = entry ? withRating(entry, picked) : [{ rating: picked }];
   try {
     await save('entries', {
       ...(entry ?? { type: 'symptom', active: true, symptomId: symptom.id, name: symptom.name, category: category?.name ?? null }),
-      rating: Number(rating.value),
-      date,
-      time,
-      utcOffset: entry ? utcOffset : offsetAt(date, time),
+      ...start,
+      rating: picked,
+      ratings: [{ ...first, ...start }, ...changes],
     });
     sheet.close();
     toast(entry ? 'Changes saved' : `${symptom.name} saved`);
