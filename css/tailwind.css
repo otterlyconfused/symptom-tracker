@@ -25,6 +25,8 @@
   --color-line: #1c4263; /* borders */
   --color-danger: #f0a3a3;
   --font-sans: "Open Sans", system-ui, sans-serif;
+  /* Only for the words that open the lists, Categories and Symptoms. Built into iOS. */
+  --font-heading: Optima, var(--font-sans);
   /* Calligraphy, only for the daily affirmation. */
   --font-script: "Great Vibes", "Snell Roundhand", cursive;
 }
