@@ -22,11 +22,14 @@ This repo is public. It must never contain anything about the user or the comput
 - Before building a new screen, describe it or show a quick mockup, then build it once it is approved.
 - When something breaks, say what it means for the app and fix it.
 
-## Git and publishing: you handle all of it
+## Git and publishing: publish only when told to
 
-You have standing permission to commit and push to `main` in this repo. Don't ask, and don't use branches or pull requests unless there is a real reason to.
+**Never push unless the user explicitly tells you to publish.** Pushing to `main` publishes the app within a few minutes. Approving a design, or saying a change looks good, is not a request to publish. One request covers only what is ready at that moment, not later changes.
 
-- Pushing to `main` publishes the app within a few minutes. Push only working, checked changes.
+You have standing permission to commit to `main` locally. Don't ask, and don't use branches or pull requests unless there is a real reason to.
+
+- Show changes in the local preview, and say they are not published yet.
+- When told to publish, push only working, checked changes. All waiting commits go out together, so say what is included.
 - Commit each finished change with a short, plain message. Pull before starting if the remote is ahead.
 - After pushing, confirm the deployment succeeded (`gh api 'repos/{owner}/{repo}/pages/builds/latest'`), then say the update is ready: close the app fully and reopen it.
 - Never force-push or rewrite history unless the user approves it, for example to remove private information. To undo something, make a new commit that reverts it.
