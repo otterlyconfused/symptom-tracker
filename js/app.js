@@ -1,6 +1,6 @@
 import { showData } from './data.js';
-import './graphs.js';
 import { showLog } from './log.js';
+import './tables.js';
 import { drawMessage, messageFor } from './welcome.js';
 
 // Each page is a <section data-page> in index.html, opened by its #name.
@@ -10,6 +10,7 @@ const PAGES = {
   correlations: null,
   journal: null,
   graphs: null,
+  tables: null,
   data: showData,
 };
 
