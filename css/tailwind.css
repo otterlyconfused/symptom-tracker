@@ -25,8 +25,6 @@
   --color-line: #1c4263; /* borders */
   --color-danger: #f0a3a3;
   --font-sans: "Open Sans", system-ui, sans-serif;
-  /* Only for the words that open the lists, Categories and Symptoms. Built into iOS. */
-  --font-heading: Optima, var(--font-sans);
   /* Calligraphy, only for the daily affirmation. */
   --font-script: "Great Vibes", "Snell Roundhand", cursive;
 }
@@ -76,22 +74,6 @@
     background: var(--color-line);
     color: var(--color-ink);
   }
-}
-
-/* The words that open the lists. Optima has no thin or narrow version, so the letters are
-   squeezed, and an outline in the background color shaves their edges. The outline would
-   hide a normal underline, so the line is a border. */
-@utility list-heading {
-  display: inline-block;
-  border-bottom: 1px solid currentColor;
-  font-family: var(--font-heading);
-  font-size: 1.25rem;
-  line-height: 1.2;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  transform: scaleX(0.78);
-  transform-origin: left;
-  -webkit-text-stroke: 0.45px var(--color-surface);
 }
 
 /* Wall paint finish: a fine speckle with crisp edges, lit from the top left.

@@ -80,9 +80,9 @@ Entries exist only on the phone, in IndexedDB. There is no server copy, so losin
 - Design for a phone held in one hand. Keep content clear of the screen cutout and home bar with `env(safe-area-inset-*)`.
 - Logging must be quick and easy when someone feels unwell: few taps, large targets (at least 44px), little typing.
 - Keep input text at 16px or larger, or iOS zooms in. Keep contrast readable. The Prussian blue look is the same in light and dark mode.
-- Use Open Sans Light (weight 300, the only weight stored) for all text: menus, buttons, labels, headings and entries. There are two exceptions: the words Categories and Symptoms that open the lists use Optima in capitals, made narrow and thin (`list-heading`), and the daily affirmation uses the calligraphy font.
+- Use Open Sans Light (weight 300, the only weight stored) for all text: menus, buttons, labels, headings and entries. The calligraphy font is only for the daily affirmation.
 - Capitalize the first letter of every word in titles ("Add A Symptom"). For names the person typed, use the `capitalize` class and store the name as typed. The daily affirmation keeps its own capitals.
-- No button shapes, bubbles, pills or circles. Everything tappable is plain text: actions are underlined, and list items are plain rows. Only typing spaces have a box. Dates and times are faded, underlined text that is typed over, with no picker (`plain-field`, read by `js/when.js`). Keep the tap area at least 44px high.
+- No button shapes, bubbles, pills or circles. Everything tappable is plain text: actions are underlined, list items are plain rows, and anything that opens a list has a down arrow instead of an underline. Only typing spaces have a box. Dates and times are faded, underlined text that is typed over, with no picker (`plain-field`, read by `js/when.js`). Keep the tap area at least 44px high.
 - Graphs show patterns, not causes. The app doesn't diagnose or give medical advice.
 
 ## Before you push
