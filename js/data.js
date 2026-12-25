@@ -28,10 +28,7 @@ export function readBackup(text) {
   const isRecord = (record) => record && isText(record.id) && isText(record.name) && isText(record.createdAt) && isText(record.updatedAt);
   const checks = {
     entries: (record) => /^\d{4}-\d\d-\d\d$/.test(record.date) && /^\d\d:\d\d$/.test(record.time)
-      && isTextOrNull(record.category) && findRating(record.rating)
-      // Backups made before symptoms could be linked don't have this.
-      && (record.related === undefined || (Array.isArray(record.related)
-        && record.related.every((item) => isText(item?.symptomId) && isText(item.name)))),
+      && isTextOrNull(record.category) && findRating(record.rating),
     categories: () => true,
     symptoms: (record) => isTextOrNull(record.categoryId),
   };
@@ -50,11 +47,10 @@ export function makeSpreadsheet(entries) {
     .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
     .map((entry) => {
       const { group, can, distraction } = findRating(entry.rating);
-      return [entry.date, entry.time, entry.category, entry.name, entry.rating, group, can, distraction,
-        (entry.related ?? []).map(({ name }) => name).join(', ')];
+      return [entry.date, entry.time, entry.category, entry.name, entry.rating, group, can, distraction];
     });
   // The mark at the start makes Excel read accents correctly.
-  return `\uFEFF${[['Date', 'Time', 'Category', 'Symptom', 'Rating (1-10)', 'Level', 'What I Could Do', 'How Distracting', 'Correlated With'], ...rows].map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`;
+  return `\uFEFF${[['Date', 'Time', 'Category', 'Symptom', 'Rating (1-10)', 'Level', 'What I Could Do', 'How Distracting'], ...rows].map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`;
 }
 
 // Opens the share sheet, where the file can be saved or sent.

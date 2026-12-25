@@ -180,8 +180,7 @@ async function showRecent() {
       `${dayName(entry.date)} · ${timeName(entry.time)}`,
       can,
       distraction,
-      entry.related?.length ? `With ${entry.related.map(({ name }) => name).join(', ')}` : '',
-    ].filter(Boolean);
+    ];
     return el('li', { class: 'border-b border-line' }, el('button', {
       type: 'button',
       class: 'block min-h-16 w-full py-2 text-left active:opacity-60',
@@ -217,49 +216,10 @@ for (const group of new Set(RATINGS.map((item) => item.group))) {
   );
 }
 
-// Picking a number folds the other ratings away, and Correlate With takes their place: the other
-// symptoms, where any number can be checked. The list stays closed until its name is tapped. The
-// checked ones are saved with the entry. Tapping the picked rating brings the full list back.
-const related = document.getElementById('related');
-const relatedList = document.getElementById('related-list');
-const relatedToggle = document.getElementById('related-toggle');
-
-function fillRelated(ownId, linked) {
-  const others = allSymptoms.filter(({ id }) => id !== ownId).map(({ id, name }) => ({ symptomId: id, name }));
-  // A linked symptom that was later deleted from the list still shows, so its link isn't lost.
-  const deleted = linked.filter((item) => !others.some(({ symptomId }) => symptomId === item.symptomId));
-  const choices = [...others, ...deleted];
-  relatedList.replaceChildren(...choices.map(({ symptomId, name }) => el('label', {
-    class: 'flex min-h-12 items-center gap-4 border-b border-line text-lg last:border-0',
-  },
-  el('input', {
-    type: 'checkbox', value: symptomId, 'data-name': name, class: 'size-5 shrink-0 accent-muted',
-    checked: linked.some((item) => item.symptomId === symptomId),
-  }),
-  el('span', { class: 'min-w-0 wrap-anywhere' }, name))));
-  showRelated(false);
-  countRelated();
-}
-
-const checkedRelated = () => [...relatedList.querySelectorAll('input:checked')].map((box) => ({ symptomId: box.value, name: box.dataset.name }));
-
-function showRelated(isOpen) {
-  relatedList.hidden = !isOpen;
-  relatedToggle.setAttribute('aria-expanded', String(isOpen));
-}
-
-function countRelated() {
-  const count = checkedRelated().length;
-  relatedToggle.textContent = count ? `Correlate With (${count})` : 'Correlate With';
-}
-
-relatedToggle.addEventListener('click', () => showRelated(relatedList.hidden));
-relatedList.addEventListener('change', countRelated);
-
+// Picking a number folds the other ratings away. Tapping the picked one brings the full list back.
 const isFolded = () => 'folded' in ratingList.dataset;
 function setFolded(folded) {
   ratingList.toggleAttribute('data-folded', folded);
-  related.hidden = !folded || relatedList.childElementCount === 0;
   sheet.scrollTop = 0;
 }
 ratingList.addEventListener('click', (event) => {
@@ -277,7 +237,6 @@ function openEntry({ symptom, category, entry }) {
   document.getElementById('entry-category').textContent = (entry ? entry.category : category?.name) ?? '';
   document.getElementById('entry-name').textContent = entry?.name ?? symptom.name;
   document.getElementById('entry-delete').hidden = !entry;
-  fillRelated(entry?.symptomId ?? symptom.id, entry?.related ?? []);
   updateSaveButton();
   sheet.showModal();
   setFolded(Boolean(entry));
@@ -340,7 +299,6 @@ form.addEventListener('submit', async (event) => {
     await save('entries', {
       ...(entry ?? { type: 'symptom', symptomId: symptom.id, name: symptom.name, category: category?.name ?? null }),
       rating: Number(rating.value),
-      related: checkedRelated(),
       date,
       time,
       utcOffset: entry && entry.date === date && entry.time === time

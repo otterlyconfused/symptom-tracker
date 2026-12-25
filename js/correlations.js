@@ -2,19 +2,16 @@ import { getAll } from './db.js';
 import { el } from './dom.js';
 import { dateValue } from './when.js';
 
-// Two graphs of symptom pairs. The first counts the links the person made with Correlate
-// With. The second is found by the app, from which symptoms were logged on the same day.
-// They show what happens together, never what causes what.
+// A graph of symptom pairs, found from which symptoms were logged on the same day. It shows
+// what happens together, never what causes what.
 //
-// The percentage means the same in both: of the days with either symptom, how many had
-// the pair linked, or had both.
+// The percentage is: of the days with either symptom, how many had both.
 
 const PERIOD = 30; // days shown, counting today
 const MIN_DAYS = 3; // days together before the app says anything
-const MAX_CHANCE = 0.01; // how likely the overlap may be as plain coincidence
+const MAX_CHANCE = 0.05; // how likely the overlap may be as plain coincidence
 const LONG_GAP = 7; // days without any entry, after which the app assumes logging had stopped
 
-const pairKey = (a, b) => [a, b].sort().join(' ');
 const mostFirst = (a, b) => b.count - a.count || a.names.join().localeCompare(b.names.join());
 
 function daysBySymptom(entries) {
@@ -24,30 +21,6 @@ function daysBySymptom(entries) {
     days.get(symptomId).add(date);
   }
   return days;
-}
-
-const percentOf = (part, a = new Set(), b = new Set()) => Math.round((part / a.union(b).size) * 100);
-
-// How many entries link each pair, whichever of the two was being logged.
-export function linkedPairs(entries, nameOf) {
-  const days = daysBySymptom(entries);
-  const pairs = new Map();
-  for (const entry of entries) {
-    for (const { symptomId, name } of entry.related ?? []) {
-      const key = pairKey(entry.symptomId, symptomId);
-      const pair = pairs.get(key) ?? {
-        ids: [entry.symptomId, symptomId],
-        names: [nameOf(entry.symptomId, entry.name), nameOf(symptomId, name)],
-        count: 0,
-        days: new Set(),
-      };
-      pair.count += 1;
-      pair.days.add(entry.date);
-      pairs.set(key, pair);
-    }
-  }
-  return [...pairs.values()].map(({ ids: [a, b], names, count, days: linked }) => (
-    { names, count, percent: percentOf(linked.size, days.get(a), days.get(b)) })).sort(mostFirst);
 }
 
 const dayNumber = (date) => Date.parse(`${date}T00:00Z`) / 86400000;
@@ -84,7 +57,7 @@ export function foundPairs(entries, nameOf) {
     for (const b of list.slice(i + 1)) {
       const count = a.days.intersection(b.days).size;
       if (count >= MIN_DAYS && chanceOfOverlap(total, a.days.size, b.days.size, count) <= MAX_CHANCE) {
-        found.push({ names: [a.name, b.name], count, percent: percentOf(count, a.days, b.days) });
+        found.push({ names: [a.name, b.name], count, percent: Math.round((count / a.days.union(b.days).size) * 100) });
       }
     }
   });
@@ -92,17 +65,17 @@ export function foundPairs(entries, nameOf) {
 }
 
 // One bar for each pair, with its count and percentage at the end.
-function drawGraph(id, pairs, unit, nothing) {
+function drawGraph(pairs) {
   const most = Math.max(...pairs.map(({ count }) => count));
-  document.getElementById(id).replaceChildren(...(pairs.length ? pairs.map(({ names, count, percent }) => {
+  document.getElementById('found-graph').replaceChildren(...(pairs.length ? pairs.map(({ names, count, percent }) => {
     const bar = el('span', { class: 'h-3.5 rounded-r bg-muted' });
     bar.style.width = `${(count / most) * 74}%`;
     return el('li', { class: 'mt-5' },
       el('p', { class: 'text-lg leading-snug wrap-anywhere' }, names.join(' + ')),
       el('p', { class: 'mt-1.5 flex items-center gap-2.5 text-lg leading-none' }, bar, String(count),
-        el('span', { class: 'sr-only' }, count === 1 ? unit : `${unit}s`),
+        el('span', { class: 'sr-only' }, 'days'),
         el('span', { class: 'text-base text-muted' }, `${percent}%`)));
-  }) : [el('li', { class: 'mt-3 text-base text-muted' }, nothing)]));
+  }) : [el('li', { class: 'mt-3 text-base text-muted' }, 'Nothing found yet. Keep logging.')]));
 }
 
 // Entries from the past month. It moves along with today's date.
@@ -117,6 +90,5 @@ export async function showCorrelations() {
   // A symptom deleted from the list still counts, under the name kept in its entries.
   const names = new Map(symptoms.map(({ id, name }) => [id, name]));
   const nameOf = (id, kept) => names.get(id) ?? kept;
-  drawGraph('linked-graph', linkedPairs(entries, nameOf), 'time', 'Nothing linked yet.');
-  drawGraph('found-graph', foundPairs(entries, nameOf), 'day', 'Nothing found yet. Keep logging.');
+  drawGraph(foundPairs(entries, nameOf));
 }
