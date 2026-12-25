@@ -207,25 +207,34 @@ function askName(opener, { placeholder, pickFrom = [], picked, action }) {
 
 nameForm.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const name = nameForm.elements.name.value.trim();
+  const { name: input, category: picker } = nameForm.elements;
+  const name = input.value.trim();
   if (!name || !onName) return;
   const action = onName;
+  const opener = nameOpener;
   onName = undefined; // a second tap must not add it twice
   try {
-    await action(name, nameForm.elements.category.value || null);
+    await action(name, picker.value || null);
+    // Stay open, ready for the next one.
+    if (nameOpener === opener && input.value.trim() === name) input.value = '';
   } catch (error) {
-    onName = action;
     failed(error);
+  }
+  if (nameOpener === opener) {
+    onName = action;
+    input.focus();
   }
 });
 
+// Tapping Add Now keeps the typing space focused, so the keyboard stays up.
+nameForm.querySelector('button').addEventListener('mousedown', (event) => event.preventDefault());
+
 const sameName = (name) => (item) => item.name.toLowerCase() === name.toLowerCase();
 
-async function showCategory(id) {
+function showCategory(id) {
   openCategories.delete(id);
   openCategories.add(id);
-  await showLog();
-  document.getElementById(`symptoms-${id}`).parentElement.scrollIntoView({ block: 'nearest' });
+  return showLog();
 }
 
 document.getElementById('add-category').addEventListener('click', (event) => askName(event.currentTarget, {
@@ -234,7 +243,6 @@ document.getElementById('add-category').addEventListener('click', (event) => ask
     const existing = categories.find(sameName(name));
     const category = existing ?? await save('categories', { name });
     await showCategory(category.id);
-    closeName();
     toast(existing ? `${category.name} is already there` : `${category.name} added`);
   },
 }));
@@ -248,7 +256,6 @@ document.getElementById('add-symptom').addEventListener('click', (event) => askN
     const existing = group.find(sameName(name));
     if (!existing) await save('symptoms', { name, categoryId });
     await (categoryId ? showCategory(categoryId) : showLog());
-    closeName();
     toast(existing ? `${existing.name} is already there` : `${name} added`);
   },
 }));
