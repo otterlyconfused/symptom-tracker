@@ -2,7 +2,7 @@
 
 A private symptom tracker that runs on iPhone as a Home Screen web app. It records symptoms alongside food, water, sleep and exercise, and shows graphs that help spot patterns.
 
-**Status:** the dashboard is a welcome message only, with a second line that changes daily (`js/welcome.js`). No recording features or data format exist yet.
+**Status:** the dashboard shows only a daily affirmation (`js/welcome.js`). No recording features or data format exist yet.
 
 ## Global rule: nothing personal or environment-specific in this repo
 
@@ -44,7 +44,7 @@ Plain HTML and JavaScript modules, styled with Tailwind CSS v4. There is no pack
 - `scripts/build-css.sh`: builds the CSS. It downloads Tailwind into the gitignored `.tools/` folder the first time.
 - `sw.js`: offline support. Add every new app file to `APP_FILES`, or it may be missing offline.
 - `manifest.webmanifest`, `icons/`: Home Screen name and icon
-- `vendor/great-vibes/`: the calligraphy font for headings (`font-script`), with its license. The welcome heading is an SVG in `index.html`, because its W has a hand-drawn swirl.
+- `vendor/great-vibes/`: the calligraphy font for headings (`font-script`), with its license. The daily affirmation is an SVG in `index.html`, because its first letter has a hand-drawn swirl that only fits some letters (see `js/welcome.js`).
 
 Rules:
 

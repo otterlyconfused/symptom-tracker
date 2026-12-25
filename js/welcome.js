@@ -1,13 +1,54 @@
-// Each message finishes the word "Welcome" above it.
+import { swirlPath } from './swirl.js';
+
+// Daily affirmations, each split over two lines. The first letter has to be one
+// of the letters in CURLS, because the swirl grows out of its curl.
 export const MESSAGES = [
-  'back',
-  'to a brand new day',
-  'to a fresh start',
-  'to your quiet corner',
-  'in, take a breath',
-  'to a gentle day',
-  'just as you are',
+  ['You are', 'enough'],
+  ['You can do', 'hard things'],
+  ['Worthy', 'as you are'],
+  ['No storm', 'lasts forever'],
+  ['Make room', 'for joy'],
+  ['Value every', 'small step'],
+  ['Unfold', 'at your pace'],
 ];
+
+// Where the swirl joins each letter: its offset from the swirl's own start, and
+// the thickness of the letter there. Measured from the font.
+const CURLS = {
+  M: { x: 2.8, y: 1, width: 6.4 },
+  N: { x: 1.8, y: -1, width: 7.6 },
+  U: { x: 3.2, y: -11, width: 5.7 },
+  V: { x: 7.2, y: -6, width: 8.8 },
+  W: { x: 0.2, y: 0, width: 10.1 },
+  Y: { x: 8.3, y: -10, width: 7.5 },
+};
+
+const FIRST_LINE_START = 60;
+const SWIRL_START = -25;
+const SECOND_LINE_INDENT = 150;
+const LAST_LETTER_TAIL = 22; // how far a final stroke reaches past its letter
+
+// Draws a message into the welcome SVG. The font must be loaded, because the
+// lines are placed by their width.
+export function drawMessage(svg, [first, second]) {
+  const [top, bottom] = svg.querySelectorAll('text');
+  top.textContent = first;
+  bottom.textContent = second;
+  const curl = CURLS[first[0]];
+  svg.querySelector('#swirl').setAttribute('d', swirlPath(curl.width));
+  for (const part of svg.querySelectorAll('.curl')) {
+    part.setAttribute('transform', `translate(${curl.x} ${curl.y})`);
+  }
+  const end = FIRST_LINE_START + Math.max(
+    top.getComputedTextLength(),
+    bottom.getComputedTextLength() + SECOND_LINE_INDENT,
+  );
+  bottom.setAttribute('x', end);
+  const width = end + LAST_LETTER_TAIL - SWIRL_START;
+  const left = (svg.viewBox.baseVal.width - width) / 2 - SWIRL_START;
+  svg.querySelector('g').setAttribute('transform', `translate(${left})`);
+  svg.setAttribute('aria-label', `${first} ${second}`);
+}
 
 // Every week uses all the messages once, in an order that looks random but is
 // worked out from the date, so a day keeps its message and nothing is stored.

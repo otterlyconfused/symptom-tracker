@@ -9,6 +9,7 @@ const APP_FILES = [
   'manifest.webmanifest',
   'css/styles.css',
   'js/app.js',
+  'js/swirl.js',
   'js/welcome.js',
   'vendor/great-vibes/great-vibes.woff2',
   'icons/icon-180.png',

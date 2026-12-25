@@ -1,7 +1,8 @@
-import { messageFor } from './welcome.js';
+import { drawMessage, messageFor } from './welcome.js';
 
-function showWelcome() {
-  document.getElementById('welcome-message').textContent = messageFor(new Date());
+async function showWelcome() {
+  await document.fonts.load('200px "Great Vibes"').catch(() => {});
+  drawMessage(document.getElementById('welcome'), messageFor(new Date()));
 }
 showWelcome();
 // The app can stay open overnight, so check the day again when it comes back.
