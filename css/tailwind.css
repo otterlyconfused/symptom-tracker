@@ -4,13 +4,13 @@
 @source "../js";
 
 @theme {
-  --color-surface: light-dark(#f6f8f8, #101616);
-  --color-ink: light-dark(#172121, #edf3f2);
+  --color-surface: #0b3b40;
+  --color-ink: #edf3f2;
 }
 
 @layer base {
   :root {
-    color-scheme: light dark;
+    color-scheme: dark;
   }
 }
 

@@ -2,7 +2,7 @@
 
 A private symptom tracker that runs on iPhone as a Home Screen web app. It records symptoms alongside food, water, sleep and exercise, and shows graphs that help spot patterns.
 
-**Status:** scaffold only. No features, screens or data format exist yet.
+**Status:** the dashboard is a welcome message only. No recording features or data format exist yet.
 
 ## Global rule: nothing personal or environment-specific in this repo
 
@@ -46,7 +46,7 @@ Rules:
 
 - Run `scripts/build-css.sh` after changing any class name or `css/tailwind.css`, and commit the result. Without this, new styles silently don't appear.
 - Write class names out in full in `index.html` or `js/`. Tailwind can't find names assembled from pieces, such as `bg-${color}-500`. If classes go anywhere else, add an `@source` line.
-- Put shared colors in `@theme` as `light-dark()` pairs, so dark mode works without `dark:` variants.
+- Put shared colors in `@theme`. The app is dark teal in both light and dark mode, so colors are single values, not `light-dark()` pairs.
 - Use relative URLs (`js/app.js`, not `/js/app.js`). The live app is in a subfolder.
 - Libraries are fine when they save real work, such as charts. Save a copy in `vendor/`; never load from a CDN.
 - Only Safari on current iOS matters, so use modern web features freely.
@@ -73,7 +73,7 @@ Entries exist only on the phone, in IndexedDB. There is no server copy, so losin
 
 - Design for a phone held in one hand. Keep content clear of the screen cutout and home bar with `env(safe-area-inset-*)`.
 - Logging must be quick and easy when someone feels unwell: few taps, large targets (at least 44px), little typing.
-- Keep input text at 16px or larger, or iOS zooms in. Support light and dark mode, and readable contrast.
+- Keep input text at 16px or larger, or iOS zooms in. Keep contrast readable. The dark teal look is the same in light and dark mode.
 - Graphs show patterns, not causes. The app doesn't diagnose or give medical advice.
 
 ## Before you push
