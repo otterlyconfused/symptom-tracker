@@ -41,23 +41,24 @@ for (const button of document.querySelectorAll('[data-toggle]')) {
 }
 const openSection = (listId) => setSection(document.querySelector(`[data-toggle][aria-controls="${listId}"]`), true);
 
-const LINK = 'min-h-11 shrink-0 text-muted underline decoration-1 underline-offset-4 active:opacity-50';
+const LINK = 'min-h-12 px-1.5 text-muted underline decoration-1 underline-offset-4 active:opacity-50';
 
-// A symptom's name, which opens the sheet for logging it, and its options underneath. Rename and Edit open in place.
+// A symptom's name, which opens the sheet for logging it, and its options at the right. Rename and Edit open in place.
 function symptomRow(symptom, category) {
   const link = (text, action) => el('button', {
     type: 'button', class: LINK, 'aria-label': `${text}: ${symptom.name}`, on: { click: action },
   }, text);
-  const row = el('div', { class: 'pt-2 pb-1' },
-    el('button', {
-      type: 'button',
-      class: 'block min-h-11 w-full text-left text-lg leading-snug wrap-anywhere active:opacity-50',
-      on: { click: () => openEntry({ symptom, category }) },
-    }, symptom.name),
-    el('div', { class: 'flex gap-5 text-base' },
-      link('Rename', () => togglePanel(row, 'rename', () => renamePanel(symptom, category))),
-      link('Edit', () => togglePanel(row, 'edit', () => editPanel(symptom, category))),
-      link('Delete', () => deleteSymptom(symptom))));
+  const row = el('div', {},
+    el('div', { class: 'flex items-center gap-2' },
+      el('button', {
+        type: 'button',
+        class: 'min-h-12 min-w-0 flex-1 text-left text-lg leading-snug wrap-anywhere active:opacity-50',
+        on: { click: () => openEntry({ symptom, category }) },
+      }, symptom.name),
+      el('div', { class: '-mr-1.5 flex shrink-0 text-sm' },
+        link('Rename', () => togglePanel(row, 'rename', () => renamePanel(symptom, category))),
+        link('Edit', () => togglePanel(row, 'edit', () => editPanel(symptom, category))),
+        link('Delete', () => deleteSymptom(symptom)))));
   return row;
 }
 
