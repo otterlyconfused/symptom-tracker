@@ -1,0 +1,24 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6f8f8, #101616);
+  --text: light-dark(#172121, #edf3f2);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 1.0625rem/1.5 system-ui, sans-serif;
+}
+
+/* The env() values keep content clear of the Dynamic Island and home bar. */
+main {
+  min-height: 100dvh;
+  padding:
+    calc(env(safe-area-inset-top) + 1.5rem)
+    calc(env(safe-area-inset-right) + 1.25rem)
+    calc(env(safe-area-inset-bottom) + 1.5rem)
+    calc(env(safe-area-inset-left) + 1.25rem);
+}

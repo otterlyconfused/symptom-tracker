@@ -1,0 +1,13 @@
+# Private: anything about people, devices or computers stays out of the repo
+notes/
+.claude/
+CLAUDE.local.md
+.env*
+
+# Exported health data
+backups/
+*backup*.json
+*export*.json
+*.csv
+
+.DS_Store
