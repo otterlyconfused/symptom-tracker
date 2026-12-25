@@ -9,16 +9,17 @@ export const MESSAGES = [
   ['Don’t forget', 'to breathe'],
   ['You’ve', 'got this'],
   ['Believe', 'in yourself'],
-  ['Rivers begin', 'as raindrops'],
+  ['All seasons', 'change'],
 ];
 
 // Where the swirl joins each letter: its offset from the swirl's own start, and
 // the thickness of the letter there. Measured from the font. "tip" is the left,
 // top and bottom of the box that hides the end of the letter's own curl.
 const CURLS = {
+  A: { x: 221.6, y: -53, width: 5.4, loops: LOOPS.hook, tip: [138, 90, 106.5], mirror: '-1 1' },
   B: { x: -7.2, y: -27.6, width: 5.2, loops: LOOPS.short, tip: [130, 105, 121] },
   D: { x: -3.5, y: -27.6, width: 4.9, loops: LOOPS.short, tip: [130, 105, 121] },
-  E: { x: 79.6, y: 149, width: 12, loops: LOOPS.wide, tip: [98, 70, 106.5], flip: true },
+  E: { x: 79.6, y: 149, width: 12, loops: LOOPS.wide, tip: [98, 70, 106.5], mirror: '1 -1' },
   M: { x: 2.8, y: 1, width: 6.4 },
   N: { x: 1.8, y: -1, width: 7.6 },
   R: { x: -4.6, y: -27.6, width: 3.7, loops: LOOPS.short, tip: [130, 105, 121] },
@@ -40,11 +41,11 @@ export function drawMessage(svg, [first, second]) {
   const [top, bottom] = svg.querySelectorAll('text');
   top.textContent = first;
   bottom.textContent = second;
-  const { x, y, width: curlWidth, loops = LOOPS.full, tip = [104, 78, 106.5], flip } = CURLS[first[0]];
+  const { x, y, width: curlWidth, loops = LOOPS.full, tip = [104, 78, 106.5], mirror = '1 1' } = CURLS[first[0]];
   svg.querySelector('#swirl').setAttribute('d', swirlPath(curlWidth, loops));
   svg.querySelector('#tip-box').setAttribute('d', `M${tip[0]} ${tip[1]}H157V${tip[2]}H${tip[0]}Z`);
   for (const part of svg.querySelectorAll('.curl')) {
-    part.setAttribute('transform', `translate(${x} ${y}) scale(1 ${flip ? -1 : 1})`);
+    part.setAttribute('transform', `translate(${x} ${y}) scale(${mirror})`);
   }
   // A long second line is indented less, so it still fits.
   const viewWidth = svg.viewBox.baseVal.width;

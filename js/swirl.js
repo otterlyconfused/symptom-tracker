@@ -18,6 +18,12 @@ export const LOOPS = {
     { from: 128, to: -20, height: 56 },
     { from: -20, to: 120, height: 54 },
   ],
+  // Mirrored, this sweeps up and out from the hook on the left of an A.
+  hook: [
+    { from: 147, to: 93, height: 25 },
+    { from: 93, to: 245, height: 46 },
+    { from: 245, to: 100, height: 62 },
+  ],
   // Starts further right and sweeps across the top of an E.
   wide: [
     { from: 147, to: -42, height: 34 },
