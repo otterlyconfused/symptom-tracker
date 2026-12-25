@@ -26,7 +26,7 @@ function activeRow(entry) {
       el('div', { class: 'min-w-0 flex-1' },
         el('p', { class: 'text-xl leading-snug wrap-anywhere capitalize' }, entry.name),
         el('p', { class: 'text-base' }, `${entry.rating} · ${findRating(entry.rating).group}`),
-        el('p', { class: 'text-base text-muted' }, `Since ${day}${timeName(entry.time)}`)),
+        el('p', { class: 'text-base text-muted' }, `Started ${day}${timeName(entry.time)}`)),
       el('button', {
         type: 'button', class: LINK, 'aria-label': `Update: ${entry.name}`, on: { click: () => openUpdate(entry, showActive) },
       }, 'Update'),
