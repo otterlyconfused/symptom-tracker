@@ -2,7 +2,7 @@
 
 A private symptom tracker that runs on iPhone as a Home Screen web app. It records symptoms alongside food, water, sleep and exercise, and shows graphs that help spot patterns.
 
-**Status:** the dashboard shows only a daily affirmation (`js/welcome.js`). No recording features or data format exist yet.
+**Status:** the dashboard shows a daily affirmation (`js/welcome.js`) and a menu button that doesn't open anything yet. No recording features or data format exist yet.
 
 ## Global rule: nothing personal or environment-specific in this repo
 
