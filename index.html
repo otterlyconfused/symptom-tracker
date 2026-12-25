@@ -154,10 +154,10 @@
         <legend class="text-base text-muted">How much did it limit me?</legend>
         <div id="rating-list" class="group/list"></div>
       </fieldset>
-      <fieldset id="related" class="mt-6" hidden>
-        <legend class="text-base text-muted">Correlate With</legend>
-        <div id="related-list"></div>
-      </fieldset>
+      <div id="related" class="mt-3" hidden>
+        <button id="related-toggle" type="button" aria-expanded="false" aria-controls="related-list" class="min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50">Correlate With</button>
+        <div id="related-list" role="group" aria-labelledby="related-toggle" hidden></div>
+      </div>
       <div class="mt-4 grid grid-cols-2 gap-3">
         <label class="block text-base">Day <input type="date" name="date" required class="mt-1.5 h-12 w-full min-w-0 appearance-none rounded-xl border border-line bg-panel px-3 text-base"></label>
         <label class="block text-base">Time <input type="time" name="time" required class="mt-1.5 h-12 w-full min-w-0 appearance-none rounded-xl border border-line bg-panel px-3 text-base"></label>

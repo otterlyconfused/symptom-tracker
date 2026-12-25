@@ -235,10 +235,11 @@ const isPain = () => 'pain' in ratingList.dataset;
 const setPain = (pain) => ratingList.toggleAttribute('data-pain', pain);
 
 // Picking a number folds the other ratings away, and Correlate With takes their place: the other
-// symptoms, where any number can be checked. They are saved with the entry. Tapping the picked
-// rating brings the full list back.
+// symptoms, where any number can be checked. The list stays closed until its name is tapped. The
+// checked ones are saved with the entry. Tapping the picked rating brings the full list back.
 const related = document.getElementById('related');
 const relatedList = document.getElementById('related-list');
+const relatedToggle = document.getElementById('related-toggle');
 
 function fillRelated(ownId, linked) {
   const others = allSymptoms.filter(({ id }) => id !== ownId).map(({ id, name }) => ({ symptomId: id, name }));
@@ -253,9 +254,24 @@ function fillRelated(ownId, linked) {
     checked: linked.some((item) => item.symptomId === symptomId),
   }),
   el('span', { class: 'min-w-0 wrap-anywhere' }, name))));
+  showRelated(false);
+  countRelated();
 }
 
 const checkedRelated = () => [...relatedList.querySelectorAll('input:checked')].map((box) => ({ symptomId: box.value, name: box.dataset.name }));
+
+function showRelated(isOpen) {
+  relatedList.hidden = !isOpen;
+  relatedToggle.setAttribute('aria-expanded', String(isOpen));
+}
+
+function countRelated() {
+  const count = checkedRelated().length;
+  relatedToggle.textContent = count ? `Correlate With (${count})` : 'Correlate With';
+}
+
+relatedToggle.addEventListener('click', () => showRelated(relatedList.hidden));
+relatedList.addEventListener('change', countRelated);
 
 const isFolded = () => 'folded' in ratingList.dataset;
 function setFolded(folded) {
