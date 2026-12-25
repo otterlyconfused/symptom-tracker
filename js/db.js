@@ -77,6 +77,20 @@ export function save(store, record) {
   });
 }
 
+// Changes a symptom, along with the name and category copied into its entries.
+export function updateSymptom(symptom, entryChanges) {
+  const updatedAt = new Date().toISOString();
+  return transact(['symptoms', 'entries'], 'readwrite', (transaction) => {
+    transaction.objectStore('symptoms').put({ ...symptom, updatedAt });
+    transaction.objectStore('entries').openCursor().onsuccess = (event) => {
+      const cursor = event.target.result;
+      if (!cursor) return;
+      if (cursor.value.symptomId === symptom.id) cursor.update({ ...cursor.value, ...entryChanges, updatedAt });
+      cursor.continue();
+    };
+  });
+}
+
 export function remove(store, id) {
   return transact([store], 'readwrite', (transaction) => {
     transaction.objectStore(store).delete(id);

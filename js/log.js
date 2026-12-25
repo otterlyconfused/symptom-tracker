@@ -1,4 +1,4 @@
-import { getAll, recentEntries, remove, save } from './db.js';
+import { getAll, recentEntries, remove, save, updateSymptom } from './db.js';
 import { el, toast } from './dom.js';
 import { findRating, RATINGS, soundsLikePain } from './ratings.js';
 
@@ -38,15 +38,106 @@ for (const button of document.querySelectorAll('[data-toggle]')) {
 }
 const openSection = (listId) => setSection(document.querySelector(`[data-toggle][aria-controls="${listId}"]`), true);
 
+const LINK = 'min-h-11 underline decoration-1 underline-offset-4 active:opacity-50';
+
+// A symptom's name, with its options under it. Rename and Edit open in place.
 function symptomRow(symptom, category) {
-  return el('div', { class: 'flex min-h-12 items-center gap-5 text-lg' },
-    el('span', { class: 'min-w-0 wrap-anywhere' }, symptom.name),
-    el('button', {
-      type: 'button',
-      class: 'min-h-12 shrink-0 underline decoration-1 underline-offset-4 active:opacity-50',
-      'aria-label': `Log Now: ${symptom.name}`,
-      on: { click: () => openEntry({ symptom, category }) },
-    }, 'Log Now'));
+  const link = (text, action, extra = '') => el('button', {
+    type: 'button', class: `${LINK} ${extra}`, 'aria-label': `${text}: ${symptom.name}`, on: { click: action },
+  }, text);
+  const row = el('div', { class: 'pt-2 pb-1' },
+    el('p', { class: 'text-lg leading-snug wrap-anywhere' }, symptom.name),
+    el('div', { class: 'flex gap-5 text-base' },
+      link('Log Now', () => openEntry({ symptom, category })),
+      link('Rename', () => togglePanel(row, 'rename', () => renamePanel(symptom, category))),
+      link('Edit', () => togglePanel(row, 'edit', () => editPanel(symptom, category))),
+      link('Delete', () => deleteSymptom(symptom), 'text-danger')));
+  return row;
+}
+
+// Only one symptom's typing space is open at a time. Tapping its link again closes it.
+let openPanel;
+function togglePanel(row, kind, build) {
+  const wasOpen = openPanel?.isConnected && openPanel.parentElement === row && openPanel.dataset.kind === kind;
+  openPanel?.remove();
+  openPanel = undefined;
+  if (wasOpen) return;
+  openPanel = build();
+  openPanel.dataset.kind = kind;
+  row.append(openPanel);
+  openPanel.elements.name?.focus();
+}
+
+const PANEL = 'mt-1 mb-3 mr-4 rounded-2xl border border-line bg-panel focus-within:border-muted';
+const saveLink = () => el('button', { type: 'submit', class: 'ml-auto min-h-12 shrink-0 px-4 text-lg active:opacity-50' }, 'Save +');
+
+function renamePanel(symptom, category) {
+  const input = el('input', {
+    name: 'name', required: true, maxlength: 40, value: symptom.name, 'aria-label': 'Symptom name',
+    autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'done',
+    class: 'block h-14 w-full bg-transparent px-4 text-lg outline-none',
+  });
+  return el('form', {
+    class: PANEL,
+    on: {
+      submit: (event) => {
+        event.preventDefault();
+        const name = input.value.trim();
+        if (name) changeSymptom(symptom, { ...symptom, name }, category);
+      },
+    },
+  }, input, el('div', { class: 'flex' }, saveLink()));
+}
+
+function editPanel(symptom, category) {
+  const field = (label, name, options, picked) => el('label', { class: 'flex min-h-12 items-center gap-4 px-4 text-base' },
+    el('span', { class: 'w-20 shrink-0 text-muted' }, label),
+    el('select', { name, class: 'h-12 min-w-0 flex-1 appearance-none truncate bg-transparent text-base underline underline-offset-4' },
+      ...options.map(([value, text]) => el('option', { value, selected: value === picked }, text))));
+  return el('form', {
+    class: `${PANEL} pt-1`,
+    on: {
+      submit: (event) => {
+        event.preventDefault();
+        const { category: picker, pain } = event.currentTarget.elements;
+        const next = categories.find(({ id }) => id === picker.value);
+        changeSymptom(symptom, { ...symptom, categoryId: next?.id ?? null, pain: pain.value === 'yes' }, next);
+      },
+    },
+  },
+  field('Category', 'category', [['', 'No category'], ...categories.map(({ id, name }) => [id, name])], category?.id ?? ''),
+  field('Is it pain?', 'pain', [['yes', 'Yes'], ['no', 'No']], symptom.pain ?? soundsLikePain(symptom.name) ? 'yes' : 'no'),
+  el('div', { class: 'flex' }, saveLink()));
+}
+
+async function changeSymptom(before, after, category) {
+  const group = category ? categories.find(({ id }) => id === category.id).symptoms : uncategorized;
+  const twin = group.find((item) => item.id !== before.id && sameName(after.name)(item));
+  if (twin) {
+    alert(`${twin.name} is already in that list.`);
+    return;
+  }
+  try {
+    // Renaming must not change whether the symptom counts as pain.
+    const pain = after.pain ?? soundsLikePain(before.name);
+    await updateSymptom({ ...after, pain }, { name: after.name, category: category?.name ?? null });
+    if (category) openCategories.add(category.id);
+    toast('Changes saved');
+    await showLog();
+  } catch (error) {
+    failed(error);
+  }
+}
+
+async function deleteSymptom(symptom) {
+  if (!confirm(`Delete ${symptom.name} from your list? Anything you already logged stays.`)) return;
+  try {
+    await remove('symptoms', symptom.id);
+    toast(`${symptom.name} deleted`);
+    await showLog();
+  } catch (error) {
+    failed(error);
+  }
 }
 
 // The arrow is two sides of a turned square. It points down, and up when open.
@@ -156,7 +247,6 @@ function openEntry({ symptom, category, entry }) {
   document.getElementById('entry-category').textContent = (entry ? entry.category : category?.name) ?? '';
   document.getElementById('entry-name').textContent = entry?.name ?? symptom.name;
   document.getElementById('entry-delete').hidden = !entry;
-  document.getElementById('symptom-remove').hidden = !symptom;
   updateSaveButton();
   setPain(entry ? entry.pain : symptom.pain ?? soundsLikePain(symptom.name));
   sheet.showModal();
@@ -216,18 +306,6 @@ document.getElementById('entry-delete').addEventListener('click', async () => {
     sheet.close();
     toast('Entry deleted');
     await showRecent();
-  } catch (error) {
-    failed(error);
-  }
-});
-
-document.getElementById('symptom-remove').addEventListener('click', async () => {
-  const { symptom } = editing;
-  if (!confirm(`Remove ${symptom.name} from your list? Entries you already logged stay.`)) return;
-  try {
-    await remove('symptoms', symptom.id);
-    sheet.close();
-    await showLog();
   } catch (error) {
     failed(error);
   }
