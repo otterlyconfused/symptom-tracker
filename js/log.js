@@ -51,7 +51,7 @@ function symptomRow(symptom, category) {
     el('div', { class: 'flex items-center gap-5 text-base' },
       el('p', { class: 'min-w-0 text-lg leading-snug wrap-anywhere' }, symptom.name),
       link('Log Now', () => openEntry({ symptom, category }))),
-    el('div', { class: 'flex gap-5 text-base' },
+    el('div', { class: 'flex justify-end gap-5 text-base' },
       link('Rename', () => togglePanel(row, 'rename', () => renamePanel(symptom, category))),
       link('Edit', () => togglePanel(row, 'edit', () => editPanel(symptom, category))),
       link('Delete', () => deleteSymptom(symptom))));
