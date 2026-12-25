@@ -50,7 +50,6 @@ function symptomRow(symptom, category) {
       el('p', { class: 'min-w-0 text-lg leading-snug wrap-anywhere' }, symptom.name),
       link('Log Now', () => openEntry({ symptom, category }))),
     el('div', { class: 'flex gap-5 text-base' },
-      link('Correlate', () => { location.hash = 'correlations'; }),
       link('Rename', () => togglePanel(row, 'rename', () => renamePanel(symptom, category))),
       link('Edit', () => togglePanel(row, 'edit', () => editPanel(symptom, category))),
       link('Delete', () => deleteSymptom(symptom))));
@@ -249,6 +248,7 @@ function openEntry({ symptom, category, entry }) {
   document.getElementById('entry-category').textContent = (entry ? entry.category : category?.name) ?? '';
   document.getElementById('entry-name').textContent = entry?.name ?? symptom.name;
   document.getElementById('entry-delete').hidden = !entry;
+  document.getElementById('entry-correlate').hidden = Boolean(entry);
   updateSaveButton();
   setPain(entry ? entry.pain : symptom.pain ?? soundsLikePain(symptom.name));
   sheet.showModal();
@@ -300,6 +300,12 @@ form.addEventListener('submit', async (event) => {
 });
 
 document.getElementById('entry-cancel').addEventListener('click', () => sheet.close());
+
+document.getElementById('entry-correlate').addEventListener('click', () => {
+  const started = form.elements.rating.value || form.elements.note.value.trim();
+  if (started && !confirm('Leave without saving this entry?')) return;
+  location.hash = 'correlations';
+});
 
 document.getElementById('entry-delete').addEventListener('click', async () => {
   if (!confirm(`Delete this ${editing.entry.name} entry?`)) return;
