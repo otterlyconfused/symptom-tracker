@@ -97,23 +97,20 @@ function renamePanel(symptom, category) {
 }
 
 function editPanel(symptom, category) {
-  const field = (label, name, options, picked) => el('label', { class: 'flex min-h-12 items-center gap-4 px-4 text-base' },
-    el('span', { class: 'w-20 shrink-0 text-muted' }, label),
-    el('select', { name, class: 'h-12 min-w-0 flex-1 appearance-none truncate bg-transparent text-base underline underline-offset-4' },
-      ...options.map(([value, text]) => el('option', { value, selected: value === picked }, text))));
+  const current = category?.id ?? '';
+  const picker = el('select', { class: 'h-12 min-w-0 flex-1 appearance-none truncate bg-transparent text-base underline underline-offset-4' },
+    ...[{ id: '', name: 'No category' }, ...categories].map(({ id, name }) => el('option', { value: id, selected: id === current }, name)));
   return el('form', {
     class: `${PANEL} pt-1`,
     on: {
       submit: (event) => {
         event.preventDefault();
-        const { category: picker, pain } = event.currentTarget.elements;
         const next = categories.find(({ id }) => id === picker.value);
-        changeSymptom(symptom, { ...symptom, categoryId: next?.id ?? null, pain: pain.value === 'yes' }, next);
+        changeSymptom(symptom, { ...symptom, categoryId: next?.id ?? null }, next);
       },
     },
   },
-  field('Category', 'category', [['', 'No category'], ...categories.map(({ id, name }) => [id, name])], category?.id ?? ''),
-  field('Is it pain?', 'pain', [['yes', 'Yes'], ['no', 'No']], symptom.pain ?? soundsLikePain(symptom.name) ? 'yes' : 'no'),
+  el('label', { class: 'flex min-h-12 items-center gap-4 px-4 text-base' }, el('span', { class: 'shrink-0 text-muted' }, 'Change Category'), picker),
   el('div', { class: 'flex' }, saveLink()));
 }
 
@@ -223,7 +220,7 @@ for (const group of new Set(RATINGS.map((item) => item.group))) {
 }
 
 // For pain, each number also says what it takes to be distracted from it.
-// Whether a symptom is pain is chosen under Edit in the symptom list.
+// Whether a symptom is pain is guessed from its name, unless it was set before.
 const isPain = () => 'pain' in ratingList.dataset;
 const setPain = (pain) => ratingList.toggleAttribute('data-pain', pain);
 
