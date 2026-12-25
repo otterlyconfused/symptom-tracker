@@ -1,6 +1,7 @@
 import { getAll, recentEntries, remove, save, updateSymptom } from './db.js';
 import { el, toast } from './dom.js';
 import { findRating, RATINGS, soundsLikePain } from './ratings.js';
+import { closeOnSwipeDown } from './swipe.js';
 import { dateValue, dayName, readDate, readTime, shortDate, timeName, timeValue } from './when.js';
 
 const RECENT_COUNT = 10;
@@ -367,6 +368,7 @@ form.addEventListener('submit', async (event) => {
 });
 
 document.getElementById('entry-cancel').addEventListener('click', () => sheet.close());
+closeOnSwipeDown(sheet);
 
 document.getElementById('entry-delete').addEventListener('click', async () => {
   if (!confirm(`Delete this ${editing.entry.name} entry?`)) return;

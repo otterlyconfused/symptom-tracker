@@ -14,6 +14,7 @@ const APP_FILES = [
   'js/dom.js',
   'js/log.js',
   'js/ratings.js',
+  'js/swipe.js',
   'js/swirl.js',
   'js/tables.js',
   'js/welcome.js',
