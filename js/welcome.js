@@ -1,6 +1,7 @@
 import { LOOPS, swirlPath } from './swirl.js';
 
-// Daily affirmations, each split over two lines. The first letter has to be one
+// Daily affirmations, each split over two lines. A line has room for about 12
+// characters ("Don’t forget" only just fits). The first letter has to be one
 // of the letters in CURLS, because the swirl grows out of its curl.
 export const MESSAGES = [
   ['You are', 'enough'],
@@ -29,14 +30,7 @@ const CURLS = {
   Y: { x: 8.3, y: -10, width: 7.5 },
 };
 
-const FIRST_LINE_START = 60;
-const SWIRL_START = -25;
-const SECOND_LINE_INDENT = 150;
-const EDGE_GAP = 18;
-const LAST_LETTER_TAIL = 22; // how far a final stroke reaches past its letter
-
-// Draws a message into the welcome SVG. The font must be loaded, because the
-// lines are placed by their width.
+// Draws a message into the welcome SVG, which sets the position and spacing.
 export function drawMessage(svg, [first, second]) {
   const [top, bottom] = svg.querySelectorAll('text');
   top.textContent = first;
@@ -47,16 +41,6 @@ export function drawMessage(svg, [first, second]) {
   for (const part of svg.querySelectorAll('.curl')) {
     part.setAttribute('transform', `translate(${x} ${y}) scale(${mirror})`);
   }
-  // A long second line is indented less, so it still fits.
-  const viewWidth = svg.viewBox.baseVal.width;
-  const longest = viewWidth - 2 * EDGE_GAP + SWIRL_START - LAST_LETTER_TAIL - FIRST_LINE_START;
-  const secondLength = bottom.getComputedTextLength();
-  const indent = Math.min(SECOND_LINE_INDENT, longest - secondLength);
-  const end = FIRST_LINE_START + Math.max(top.getComputedTextLength(), secondLength + indent);
-  bottom.setAttribute('x', end);
-  const width = end + LAST_LETTER_TAIL - SWIRL_START;
-  const left = (viewWidth - width) / 2 - SWIRL_START;
-  svg.querySelector('g').setAttribute('transform', `translate(${left})`);
   svg.setAttribute('aria-label', `${first} ${second}`);
 }
 

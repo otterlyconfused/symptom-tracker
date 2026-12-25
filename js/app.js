@@ -1,7 +1,6 @@
 import { drawMessage, messageFor } from './welcome.js';
 
-async function showWelcome() {
-  await document.fonts.load('200px "Great Vibes"').catch(() => {});
+function showWelcome() {
   drawMessage(document.getElementById('welcome'), messageFor(new Date()));
 }
 showWelcome();
