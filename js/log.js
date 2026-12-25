@@ -1,6 +1,6 @@
 import { getAll, recentEntries, remove, save, updateSymptom } from './db.js';
 import { el, toast } from './dom.js';
-import { findRating, RATINGS, soundsLikePain } from './ratings.js';
+import { findRating, RATINGS } from './ratings.js';
 import { closeOnSwipeDown } from './swipe.js';
 import { dateValue, dayName, readDate, readTime, shortDate, timeName, timeValue } from './when.js';
 
@@ -122,9 +122,7 @@ async function changeSymptom(before, after, category) {
     return;
   }
   try {
-    // Renaming must not change whether the symptom counts as pain.
-    const pain = after.pain ?? soundsLikePain(before.name);
-    await updateSymptom({ ...after, pain }, { name: after.name, category: category?.name ?? null });
+    await updateSymptom(after, { name: after.name, category: category?.name ?? null });
     if (category) openCategories.add(category.id);
     toast('Changes saved');
     await showLog();
@@ -181,7 +179,7 @@ async function showRecent() {
     const details = [
       `${dayName(entry.date)} · ${timeName(entry.time)}`,
       can,
-      entry.pain ? distraction : '',
+      distraction,
       entry.related?.length ? `With ${entry.related.map(({ name }) => name).join(', ')}` : '',
     ].filter(Boolean);
     return el('li', { class: 'border-b border-line' }, el('button', {
@@ -212,17 +210,12 @@ for (const group of new Set(RATINGS.map((item) => item.group))) {
     el('span', { class: 'w-8 shrink-0 text-2xl' }, String(rating)),
     el('span', { class: 'min-w-0 flex-1' },
       el('span', { class: 'block text-base leading-snug underline-offset-4 group-has-checked:underline group-has-checked:decoration-1 group-data-folded/list:no-underline' }, can),
-      el('span', { class: 'hidden text-sm text-muted group-has-checked:text-ink group-data-pain/list:block' }, distraction)),
+      el('span', { class: 'block text-sm text-muted group-has-checked:text-ink' }, distraction)),
     el('input', { type: 'radio', name: 'rating', value: rating, class: 'peer sr-only' }),
     el('span', { class: 'invisible text-xl peer-checked:visible group-data-folded/list:hidden', 'aria-hidden': 'true' }, '✓'),
     el('span', { class: 'hidden shrink-0 text-base text-muted underline decoration-1 underline-offset-4 group-data-folded/list:block' }, 'Change'))),
   );
 }
-
-// For pain, each number also says what it takes to be distracted from it.
-// Whether a symptom is pain is guessed from its name, unless it was set before.
-const isPain = () => 'pain' in ratingList.dataset;
-const setPain = (pain) => ratingList.toggleAttribute('data-pain', pain);
 
 // Picking a number folds the other ratings away, and Correlate With takes their place: the other
 // symptoms, where any number can be checked. The list stays closed until its name is tapped. The
@@ -286,7 +279,6 @@ function openEntry({ symptom, category, entry }) {
   document.getElementById('entry-delete').hidden = !entry;
   fillRelated(entry?.symptomId ?? symptom.id, entry?.related ?? []);
   updateSaveButton();
-  setPain(entry ? entry.pain : symptom.pain ?? soundsLikePain(symptom.name));
   sheet.showModal();
   setFolded(Boolean(entry));
 }
@@ -348,7 +340,6 @@ form.addEventListener('submit', async (event) => {
     await save('entries', {
       ...(entry ?? { type: 'symptom', symptomId: symptom.id, name: symptom.name, category: category?.name ?? null }),
       rating: Number(rating.value),
-      pain: isPain(),
       related: checkedRelated(),
       date,
       time,

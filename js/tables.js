@@ -7,7 +7,7 @@ document.getElementById('rating-table').append(
   el('thead', {}, el('tr', { class: 'border-b border-line text-left text-sm text-muted' },
     el('th', { scope: 'col', class: 'w-9 py-2 font-light' }, el('span', { class: 'sr-only' }, 'Rating')),
     el('th', { scope: 'col', class: 'py-2 pr-4 font-light' }, 'What I Can Do'),
-    el('th', { scope: 'col', class: 'py-2 font-light' }, 'For Pain'))),
+    el('th', { scope: 'col', class: 'py-2 font-light' }, 'How Distracting'))),
   ...[...new Set(RATINGS.map((item) => item.group))].map((group) => el('tbody', {},
     el('tr', {}, el('th', { scope: 'rowgroup', colspan: 3, class: 'pt-5 pb-1 text-left text-lg font-light' }, group)),
     ...RATINGS.filter((item) => item.group === group).map(({ rating, can, distraction }) => el('tr', { class: 'border-b border-line' },

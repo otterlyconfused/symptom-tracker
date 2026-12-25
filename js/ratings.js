@@ -7,11 +7,12 @@
 // (rest and activity in chronic illness). The wording is our own, so never call
 // this by the name of a published scale.
 //
-// "can" fits every symptom. "distraction" is only shown for pain.
+// "can" is what the person could do. "distraction" is how hard it was to ignore.
+// Both are shown for every symptom, so neither should mention pain.
 const level = (rating, group, can, distraction) => ({ rating, group, can, distraction });
 
 export const RATINGS = [
-  level(1, 'Mild', 'I can do everything as usual', 'I barely notice the pain'),
+  level(1, 'Mild', 'I can do everything as usual', 'I barely notice it'),
   level(2, 'Mild', 'I can do everything, but I notice it', 'I forget about it when I focus on something else'),
   level(3, 'Mild', 'I can do everything with extra effort', 'It distracts me sometimes'),
   level(4, 'Mild', 'I can do my usual activities, but slower', 'It distracts me often, and it takes effort to ignore it'),
@@ -24,6 +25,3 @@ export const RATINGS = [
 ];
 
 export const findRating = (rating) => RATINGS.find((item) => item.rating === rating);
-
-// A first guess from the name. After that, the app remembers the person's choice.
-export const soundsLikePain = (name) => /pain|ache|cramp|sore|migraine/i.test(name);

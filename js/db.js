@@ -1,10 +1,10 @@
 // Everything the person records, kept only on this device in IndexedDB.
 //
-// entries:    { id, type: 'symptom', symptomId, name, category, rating (1-10), pain (true or false),
+// entries:    { id, type: 'symptom', symptomId, name, category, rating (1-10),
 //               related: [{ symptomId, name }] (other symptoms the person linked to it; may be missing),
 //               date: 'YYYY-MM-DD', time: 'HH:MM', utcOffset (minutes), createdAt, updatedAt }
 // categories: { id, name, createdAt, updatedAt }
-// symptoms:   { id, name, categoryId, pain (true, false, or missing until chosen), createdAt, updatedAt }
+// symptoms:   { id, name, categoryId, createdAt, updatedAt }
 //
 // The ratings are explained in ratings.js.
 // category and categoryId are null for a symptom without a category.
