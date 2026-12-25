@@ -1,6 +1,6 @@
 import { getAll, recentEntries, remove, save } from './db.js';
 import { el, toast } from './dom.js';
-import { DIFFICULTY, DISTRACTION, ratingName, soundsLikePain } from './ratings.js';
+import { findRating, RATINGS, soundsLikePain } from './ratings.js';
 
 const RECENT_COUNT = 10;
 
@@ -75,10 +75,11 @@ async function showRecent() {
   const entries = await recentEntries(RECENT_COUNT);
   document.getElementById('recent').hidden = entries.length === 0;
   document.getElementById('recent-list').replaceChildren(...entries.map((entry) => {
+    const { group, can, distraction } = findRating(entry.rating);
     const details = [
       `${dayName(entry.date)} · ${timeName(entry.time)}`,
-      `Normal activities: ${ratingName(DIFFICULTY, entry.difficulty)}`,
-      entry.distraction ? `Distraction from pain: ${ratingName(DISTRACTION, entry.distraction)}` : '',
+      can,
+      entry.pain ? distraction : '',
       entry.note,
     ].filter(Boolean);
     return el('li', { class: 'border-b border-line' }, el('button', {
@@ -86,7 +87,9 @@ async function showRecent() {
       class: 'block min-h-16 w-full py-2 text-left active:opacity-60',
       on: { click: () => openEntry({ entry }) },
     },
-    el('span', { class: 'block truncate text-lg' }, entry.name),
+    el('span', { class: 'flex justify-between gap-4 text-lg' },
+      el('span', { class: 'truncate' }, entry.name),
+      el('span', { class: 'shrink-0' }, `${entry.rating} · ${group}`)),
     ...details.map((detail) => el('span', { class: 'block truncate text-sm text-muted' }, detail))));
   }));
 }
@@ -109,28 +112,31 @@ const sheet = document.getElementById('entry-sheet');
 const form = document.getElementById('entry-form');
 let editing;
 
-function ratingRows(field, choices) {
-  return choices.map(({ level, name, meaning }) => el('label', {
-    class: 'group flex min-h-14 items-center justify-between gap-4 border-b border-line py-1.5 last:border-0 has-focus-visible:outline-2',
-  },
-  el('span', {},
-    el('span', { class: 'block text-lg leading-snug underline-offset-4 group-has-checked:underline group-has-checked:decoration-1' }, name),
-    el('span', { class: 'block text-sm text-muted group-has-checked:text-ink' }, meaning)),
-  el('input', { type: 'radio', name: field, value: level, class: 'peer sr-only' }),
-  el('span', { class: 'invisible text-xl peer-checked:visible', 'aria-hidden': 'true' }, '✓')));
+const ratingList = document.getElementById('rating-list');
+for (const group of new Set(RATINGS.map((item) => item.group))) {
+  ratingList.append(
+    el('p', { class: 'mt-4 text-base text-muted' }, group),
+    ...RATINGS.filter((item) => item.group === group).map(({ rating, can, distraction }) => el('label', {
+      class: 'group flex min-h-12 items-center gap-3 border-b border-line py-2 has-focus-visible:outline-2',
+    },
+    el('span', { class: 'w-8 shrink-0 text-2xl' }, String(rating)),
+    el('span', { class: 'min-w-0 flex-1' },
+      el('span', { class: 'block text-base leading-snug underline-offset-4 group-has-checked:underline group-has-checked:decoration-1' }, can),
+      el('span', { class: 'hidden text-sm text-muted group-has-checked:text-ink group-data-pain/list:block' }, distraction)),
+    el('input', { type: 'radio', name: 'rating', value: rating, class: 'peer sr-only' }),
+    el('span', { class: 'invisible text-xl peer-checked:visible', 'aria-hidden': 'true' }, '✓'))),
+  );
 }
-document.getElementById('difficulty-list').append(...ratingRows('difficulty', DIFFICULTY));
-document.getElementById('distraction-list').append(...ratingRows('distraction', DISTRACTION));
 
-// Pain gets the second rating. The choice is remembered for the symptom.
-const painSection = document.getElementById('distraction');
+// For pain, each number also says what it takes to be distracted from it.
+// The choice is remembered for the symptom.
 const painToggle = document.getElementById('pain-toggle');
-function setPain(isPain) {
-  painSection.hidden = !isPain;
-  painToggle.textContent = isPain ? 'This isn’t pain' : 'This is pain';
-  updateSaveButton();
+const isPain = () => 'pain' in ratingList.dataset;
+function setPain(pain) {
+  ratingList.toggleAttribute('data-pain', pain);
+  painToggle.textContent = pain ? 'This isn’t pain' : 'This is pain';
 }
-painToggle.addEventListener('click', () => setPain(painSection.hidden));
+painToggle.addEventListener('click', () => setPain(!isPain()));
 
 function openEntry({ symptom, category, entry }) {
   const now = new Date();
@@ -139,20 +145,19 @@ function openEntry({ symptom, category, entry }) {
   form.elements.date.value = entry?.date ?? dateValue(now);
   form.elements.time.value = entry?.time ?? timeValue(now);
   form.elements.note.value = entry?.note ?? '';
-  if (entry) form.elements.difficulty.value = String(entry.difficulty);
-  if (entry?.distraction) form.elements.distraction.value = String(entry.distraction);
+  if (entry) form.elements.rating.value = String(entry.rating);
   document.getElementById('entry-category').textContent = (entry ? entry.category : category?.name) ?? '';
   document.getElementById('entry-name').textContent = entry?.name ?? symptom.name;
   document.getElementById('entry-delete').hidden = !entry;
   document.getElementById('symptom-remove').hidden = !symptom;
-  setPain(entry ? Boolean(entry.distraction) : symptom.pain ?? soundsLikePain(symptom.name));
+  updateSaveButton();
+  setPain(entry ? entry.pain : symptom.pain ?? soundsLikePain(symptom.name));
   sheet.showModal();
   sheet.scrollTop = 0;
 }
 
 function updateSaveButton() {
-  document.getElementById('entry-save').disabled = !form.elements.difficulty.value
-    || (!painSection.hidden && !form.elements.distraction.value);
+  document.getElementById('entry-save').disabled = !form.elements.rating.value;
 }
 
 form.addEventListener('change', updateSaveButton);
@@ -163,8 +168,8 @@ form.addEventListener('submit', async (event) => {
   if (button.disabled) return;
   button.disabled = true;
   const { symptom, category, entry, openedAt } = editing;
-  const { date, time, difficulty, distraction, note } = form.elements;
-  const isPain = !painSection.hidden;
+  const { date, time, rating, note } = form.elements;
+  const pain = isPain();
   // A new entry gets the moment it is saved, unless another day or time was picked.
   if (!entry && date.value === dateValue(openedAt) && time.value === timeValue(openedAt)) {
     const now = new Date();
@@ -172,13 +177,13 @@ form.addEventListener('submit', async (event) => {
     time.value = timeValue(now);
   }
   try {
-    if (symptom && isPain !== (symptom.pain ?? soundsLikePain(symptom.name))) {
-      await save('symptoms', { ...symptom, pain: isPain });
+    if (symptom && pain !== (symptom.pain ?? soundsLikePain(symptom.name))) {
+      await save('symptoms', { ...symptom, pain });
     }
     await save('entries', {
       ...(entry ?? { type: 'symptom', symptomId: symptom.id, name: symptom.name, category: category?.name ?? null }),
-      difficulty: Number(difficulty.value),
-      distraction: isPain ? Number(distraction.value) : null,
+      rating: Number(rating.value),
+      pain,
       note: note.value.trim(),
       date: date.value,
       time: time.value,
