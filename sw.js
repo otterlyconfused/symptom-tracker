@@ -17,6 +17,7 @@ const APP_FILES = [
   'js/swirl.js',
   'js/tables.js',
   'js/welcome.js',
+  'js/when.js',
   'vendor/great-vibes/great-vibes.woff2',
   'vendor/open-sans/open-sans.woff2',
   'icons/icon-180.png',

@@ -1,6 +1,7 @@
 import { getAll, recentEntries, remove, save, updateSymptom } from './db.js';
 import { el, toast } from './dom.js';
 import { findRating, RATINGS, soundsLikePain } from './ratings.js';
+import { dateValue, dayName, readDate, readTime, shortDate, timeName, timeValue } from './when.js';
 
 const RECENT_COUNT = 10;
 
@@ -194,18 +195,6 @@ async function showRecent() {
   }));
 }
 
-const pad = (number) => String(number).padStart(2, '0');
-const dateValue = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-const timeValue = (date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
-
-function dayName(value) {
-  return new Date(`${value}T12:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-}
-
-function timeName(value) {
-  return new Date(`2000-01-01T${value}`).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-}
-
 // The sheet for adding or changing one entry
 
 const sheet = document.getElementById('entry-sheet');
@@ -288,8 +277,8 @@ function openEntry({ symptom, category, entry }) {
   const now = new Date();
   editing = { symptom, category, entry, openedAt: now };
   form.reset();
-  form.elements.date.value = entry?.date ?? dateValue(now);
-  form.elements.time.value = entry?.time ?? timeValue(now);
+  setWhen(form.elements.date, entry?.date ?? dateValue(now));
+  setWhen(form.elements.time, entry?.time ?? timeValue(now));
   if (entry) form.elements.rating.value = String(entry.rating);
   document.getElementById('entry-category').textContent = (entry ? entry.category : category?.name) ?? '';
   document.getElementById('entry-name').textContent = entry?.name ?? symptom.name;
@@ -299,6 +288,34 @@ function openEntry({ symptom, category, entry }) {
   setPain(entry ? entry.pain : symptom.pain ?? soundsLikePain(symptom.name));
   sheet.showModal();
   setFolded(Boolean(entry));
+}
+
+// The date and time are typed over. What was understood is kept in data-value. Clearing one
+// puts back what was there, and one that can't be read turns red until it is fixed.
+function setWhen(field, value) {
+  field.dataset.value = value;
+  field.value = field.name === 'date' ? shortDate(value) : timeName(value);
+  field.removeAttribute('aria-invalid');
+}
+
+function readWhen(field) {
+  const before = field.dataset.value;
+  const shown = field.name === 'date' ? shortDate(before) : timeName(before);
+  const isSame = field.value === shown || !field.value.trim();
+  const value = isSame ? before : field.name === 'date' ? readDate(field.value) : readTime(field.value, before);
+  if (value) setWhen(field, value);
+  else field.setAttribute('aria-invalid', 'true');
+  return value;
+}
+
+for (const field of [form.elements.date, form.elements.time]) {
+  field.addEventListener('focus', () => field.select());
+  field.addEventListener('blur', () => readWhen(field));
+  field.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault(); // Done closes the keyboard, and doesn't save yet
+    field.blur();
+  });
 }
 
 function updateSaveButton() {
@@ -311,14 +328,20 @@ form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const button = document.getElementById('entry-save');
   if (button.disabled) return;
+  const { rating } = form.elements;
+  let date = readWhen(form.elements.date);
+  let time = readWhen(form.elements.time);
+  if (!date || !time) {
+    form.elements[date ? 'time' : 'date'].focus();
+    return;
+  }
   button.disabled = true;
   const { symptom, category, entry, openedAt } = editing;
-  const { date, time, rating } = form.elements;
-  // A new entry gets the moment it is saved, unless another day or time was picked.
-  if (!entry && date.value === dateValue(openedAt) && time.value === timeValue(openedAt)) {
+  // A new entry gets the moment it is saved, unless another day or time was typed.
+  if (!entry && date === dateValue(openedAt) && time === timeValue(openedAt)) {
     const now = new Date();
-    date.value = dateValue(now);
-    time.value = timeValue(now);
+    date = dateValue(now);
+    time = timeValue(now);
   }
   try {
     await save('entries', {
@@ -326,11 +349,11 @@ form.addEventListener('submit', async (event) => {
       rating: Number(rating.value),
       pain: isPain(),
       related: checkedRelated(),
-      date: date.value,
-      time: time.value,
-      utcOffset: entry && entry.date === date.value && entry.time === time.value
+      date,
+      time,
+      utcOffset: entry && entry.date === date && entry.time === time
         ? entry.utcOffset
-        : -new Date(`${date.value}T${time.value}`).getTimezoneOffset(),
+        : -new Date(`${date}T${time}`).getTimezoneOffset(),
     });
     sheet.close();
     toast(entry ? 'Changes saved' : `${symptom.name} saved`);
