@@ -82,7 +82,7 @@ Entries exist only on the phone, in IndexedDB. There is no server copy, so losin
 - Keep input text at 16px or larger, or iOS zooms in. Keep contrast readable. The Prussian blue look is the same in light and dark mode.
 - Use Open Sans Light (weight 300, the only weight stored) for all text: menus, buttons, labels, headings and entries. The calligraphy font is only for the daily affirmation.
 - Capitalize the first letter of every word in titles ("Add A Symptom"). For names the person typed, use the `capitalize` class and store the name as typed. The daily affirmation keeps its own capitals.
-- No button shapes, bubbles, pills or circles. Everything tappable is plain text: actions are underlined, and list items are plain rows. Only typing spaces and fields have a box. Keep the tap area at least 44px high.
+- No button shapes, bubbles, pills or circles. Everything tappable is plain text: actions are underlined, and list items are plain rows. Only typing spaces have a box. Dates and times are faded, underlined text (`plain-picker`). Keep the tap area at least 44px high.
 - Graphs show patterns, not causes. The app doesn't diagnose or give medical advice.
 
 ## Before you push

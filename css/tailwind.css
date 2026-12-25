@@ -50,6 +50,33 @@
   padding-bottom: calc(env(safe-area-inset-bottom) + 0.75rem);
 }
 
+/* A date or time shown as faded, underlined text. Tapping it still opens the picker. */
+@utility plain-picker {
+  appearance: none;
+  position: relative;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font-size: 1rem;
+  text-decoration: underline 1px;
+  text-underline-offset: 4px;
+
+  &::-webkit-date-and-time-value {
+    text-align: left;
+  }
+
+  /* Desktop browsers add an icon. Hide it, but let a click anywhere open the picker. */
+  &::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+}
+
 /* Wall paint finish: a fine speckle with crisp edges, lit from the top left.
    Its lighting-color must match --color-surface. Drawn in code, so it works offline. */
 @utility bg-paint {

@@ -158,9 +158,9 @@
         <button id="related-toggle" type="button" aria-expanded="false" aria-controls="related-list" class="min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50">Correlate With</button>
         <div id="related-list" role="group" aria-labelledby="related-toggle" hidden></div>
       </div>
-      <div class="mt-4 grid grid-cols-2 gap-3">
-        <label class="block text-base">Day <input type="date" name="date" required class="mt-1.5 h-12 w-full min-w-0 appearance-none rounded-xl border border-line bg-panel px-3 text-base"></label>
-        <label class="block text-base">Time <input type="time" name="time" required class="mt-1.5 h-12 w-full min-w-0 appearance-none rounded-xl border border-line bg-panel px-3 text-base"></label>
+      <div class="mt-2 flex gap-6">
+        <input type="date" name="date" required aria-label="Day" class="plain-picker">
+        <input type="time" name="time" required aria-label="Time" class="plain-picker">
       </div>
       <div class="sticky bottom-0 mt-3 bg-surface pt-1 pb-safe">
         <div class="flex gap-6">
