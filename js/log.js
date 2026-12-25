@@ -32,7 +32,7 @@ export async function showLog() {
   await showRecent();
 }
 
-// The Categories and Symptoms buttons open and close the lists under them.
+// The Categories, Symptoms and Recently Logged buttons open and close the lists under them.
 function setSection(button, isOpen) {
   button.setAttribute('aria-expanded', String(isOpen));
   document.getElementById(button.getAttribute('aria-controls')).hidden = !isOpen;
@@ -40,6 +40,8 @@ function setSection(button, isOpen) {
 for (const button of document.querySelectorAll('[data-toggle]')) {
   button.addEventListener('click', () => setSection(button, button.getAttribute('aria-expanded') !== 'true'));
 }
+// Recently Logged is closed each time the page is opened.
+addEventListener('hashchange', () => setSection(document.querySelector('[aria-controls="recent-list"]'), false));
 const openSection = (listId) => setSection(document.querySelector(`[data-toggle][aria-controls="${listId}"]`), true);
 
 const LINK = 'min-h-12 px-1.5 text-muted underline decoration-1 underline-offset-4 active:opacity-50';
