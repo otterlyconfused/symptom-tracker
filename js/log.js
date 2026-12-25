@@ -7,12 +7,13 @@ const RECENT_COUNT = 10;
 const openCategories = new Set(); // in the order they were opened
 let categories = [];
 let uncategorized = []; // symptoms without a category
+let allSymptoms = [];
 
 const oldestFirst = (a, b) => a.createdAt.localeCompare(b.createdAt);
 
 export async function showLog() {
   const [allCategories, symptoms] = await Promise.all([getAll('categories'), getAll('symptoms')]);
-  symptoms.sort(oldestFirst);
+  allSymptoms = symptoms.sort(oldestFirst);
   categories = allCategories.sort(oldestFirst).map((category) => ({
     ...category,
     symptoms: symptoms.filter((symptom) => symptom.categoryId === category.id),
@@ -179,6 +180,7 @@ async function showRecent() {
       `${dayName(entry.date)} · ${timeName(entry.time)}`,
       can,
       entry.pain ? distraction : '',
+      entry.related?.length ? `With ${entry.related.map(({ name }) => name).join(', ')}` : '',
       entry.note,
     ].filter(Boolean);
     return el('li', { class: 'border-b border-line' }, el('button', {
@@ -237,6 +239,43 @@ function setPain(pain) {
 }
 painToggle.addEventListener('click', () => setPain(!isPain()));
 
+// Correlate opens a list of the other symptoms. Any number can be checked, and they are saved with the entry.
+const related = document.getElementById('related');
+const relatedList = document.getElementById('related-list');
+const correlate = document.getElementById('entry-correlate');
+
+function fillRelated(ownId, linked) {
+  const others = allSymptoms.filter(({ id }) => id !== ownId).map(({ id, name }) => ({ symptomId: id, name }));
+  // A linked symptom that was later deleted from the list still shows, so its link isn't lost.
+  const deleted = linked.filter((item) => !others.some(({ symptomId }) => symptomId === item.symptomId));
+  const choices = [...others, ...deleted];
+  relatedList.replaceChildren(...(choices.length ? choices.map(({ symptomId, name }) => el('label', {
+    class: 'flex min-h-12 items-center gap-4 border-b border-line text-lg last:border-0',
+  },
+  el('input', {
+    type: 'checkbox', value: symptomId, 'data-name': name, class: 'size-5 shrink-0 accent-muted',
+    checked: linked.some((item) => item.symptomId === symptomId),
+  }),
+  el('span', { class: 'min-w-0 wrap-anywhere' }, name))) : [el('p', { class: 'py-3 text-base text-muted' }, 'Add more symptoms to correlate them here.')]));
+  showRelated(false);
+  countRelated();
+}
+
+const checkedRelated = () => [...relatedList.querySelectorAll('input:checked')].map((box) => ({ symptomId: box.value, name: box.dataset.name }));
+
+function showRelated(isOpen) {
+  related.hidden = !isOpen;
+  correlate.setAttribute('aria-expanded', String(isOpen));
+}
+
+function countRelated() {
+  const count = checkedRelated().length;
+  correlate.textContent = count ? `Correlate (${count})` : 'Correlate';
+}
+
+correlate.addEventListener('click', () => showRelated(related.hidden));
+relatedList.addEventListener('change', countRelated);
+
 function openEntry({ symptom, category, entry }) {
   const now = new Date();
   editing = { symptom, category, entry, openedAt: now };
@@ -248,7 +287,7 @@ function openEntry({ symptom, category, entry }) {
   document.getElementById('entry-category').textContent = (entry ? entry.category : category?.name) ?? '';
   document.getElementById('entry-name').textContent = entry?.name ?? symptom.name;
   document.getElementById('entry-delete').hidden = !entry;
-  document.getElementById('entry-correlate').hidden = Boolean(entry);
+  fillRelated(entry?.symptomId ?? symptom.id, entry?.related ?? []);
   updateSaveButton();
   setPain(entry ? entry.pain : symptom.pain ?? soundsLikePain(symptom.name));
   sheet.showModal();
@@ -283,6 +322,7 @@ form.addEventListener('submit', async (event) => {
       ...(entry ?? { type: 'symptom', symptomId: symptom.id, name: symptom.name, category: category?.name ?? null }),
       rating: Number(rating.value),
       pain,
+      related: checkedRelated(),
       note: note.value.trim(),
       date: date.value,
       time: time.value,
@@ -300,12 +340,6 @@ form.addEventListener('submit', async (event) => {
 });
 
 document.getElementById('entry-cancel').addEventListener('click', () => sheet.close());
-
-document.getElementById('entry-correlate').addEventListener('click', () => {
-  const started = form.elements.rating.value || form.elements.note.value.trim();
-  if (started && !confirm('Leave without saving this entry?')) return;
-  location.hash = 'correlations';
-});
 
 document.getElementById('entry-delete').addEventListener('click', async () => {
   if (!confirm(`Delete this ${editing.entry.name} entry?`)) return;

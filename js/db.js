@@ -1,6 +1,7 @@
 // Everything the person records, kept only on this device in IndexedDB.
 //
 // entries:    { id, type: 'symptom', symptomId, name, category, rating (1-10), pain (true or false), note,
+//               related: [{ symptomId, name }] (other symptoms the person linked to it; may be missing),
 //               date: 'YYYY-MM-DD', time: 'HH:MM', utcOffset (minutes), createdAt, updatedAt }
 // categories: { id, name, createdAt, updatedAt }
 // symptoms:   { id, name, categoryId, pain (true, false, or missing until chosen), createdAt, updatedAt }
@@ -77,7 +78,8 @@ export function save(store, record) {
   });
 }
 
-// Changes a symptom, along with the name and category copied into its entries.
+// Changes a symptom, along with the name and category copied into its entries,
+// and its name in entries that are linked to it.
 export function updateSymptom(symptom, entryChanges) {
   const updatedAt = new Date().toISOString();
   return transact(['symptoms', 'entries'], 'readwrite', (transaction) => {
@@ -85,7 +87,16 @@ export function updateSymptom(symptom, entryChanges) {
     transaction.objectStore('entries').openCursor().onsuccess = (event) => {
       const cursor = event.target.result;
       if (!cursor) return;
-      if (cursor.value.symptomId === symptom.id) cursor.update({ ...cursor.value, ...entryChanges, updatedAt });
+      const entry = cursor.value;
+      const isOwn = entry.symptomId === symptom.id;
+      const isLinked = entry.related?.some(({ symptomId }) => symptomId === symptom.id);
+      if (isOwn || isLinked) {
+        const changed = { ...entry, ...(isOwn ? entryChanges : {}), updatedAt };
+        if (isLinked) {
+          changed.related = entry.related.map((item) => (item.symptomId === symptom.id ? { ...item, name: symptom.name } : item));
+        }
+        cursor.update(changed);
+      }
       cursor.continue();
     };
   });
