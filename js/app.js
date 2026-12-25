@@ -1,3 +1,4 @@
+import { showCorrelations } from './correlations.js';
 import { showData } from './data.js';
 import { showLog } from './log.js';
 import './tables.js';
@@ -7,7 +8,7 @@ import { drawMessage, messageFor } from './welcome.js';
 const PAGES = {
   home: () => drawMessage(document.getElementById('welcome'), messageFor(new Date())),
   log: showLog,
-  correlations: null,
+  correlations: showCorrelations,
   journal: null,
   graphs: null,
   tables: null,

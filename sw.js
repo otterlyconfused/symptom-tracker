@@ -9,6 +9,7 @@ const APP_FILES = [
   'manifest.webmanifest',
   'css/styles.css',
   'js/app.js',
+  'js/correlations.js',
   'js/data.js',
   'js/db.js',
   'js/dom.js',
