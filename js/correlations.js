@@ -4,6 +4,9 @@ import { el } from './dom.js';
 // Two graphs of symptom pairs. The first counts the links the person made with Correlate
 // With. The second is found by the app, from which symptoms were logged on the same day.
 // They show what happens together, never what causes what.
+//
+// The percentage means the same in both: of the days with either symptom, how many had
+// the pair linked, or had both.
 
 const MIN_DAYS = 3; // days together before the app says anything
 const MAX_CHANCE = 0.01; // how likely the overlap may be as plain coincidence
@@ -12,18 +15,37 @@ const LONG_GAP = 7; // days without any entry, after which the app assumes loggi
 const pairKey = (a, b) => [a, b].sort().join(' ');
 const mostFirst = (a, b) => b.count - a.count || a.names.join().localeCompare(b.names.join());
 
+function daysBySymptom(entries) {
+  const days = new Map();
+  for (const { symptomId, date } of entries) {
+    if (!days.has(symptomId)) days.set(symptomId, new Set());
+    days.get(symptomId).add(date);
+  }
+  return days;
+}
+
+const percentOf = (part, a = new Set(), b = new Set()) => Math.round((part / a.union(b).size) * 100);
+
 // How many entries link each pair, whichever of the two was being logged.
 export function linkedPairs(entries, nameOf) {
+  const days = daysBySymptom(entries);
   const pairs = new Map();
   for (const entry of entries) {
     for (const { symptomId, name } of entry.related ?? []) {
       const key = pairKey(entry.symptomId, symptomId);
-      const pair = pairs.get(key) ?? { names: [nameOf(entry.symptomId, entry.name), nameOf(symptomId, name)], count: 0 };
+      const pair = pairs.get(key) ?? {
+        ids: [entry.symptomId, symptomId],
+        names: [nameOf(entry.symptomId, entry.name), nameOf(symptomId, name)],
+        count: 0,
+        days: new Set(),
+      };
       pair.count += 1;
+      pair.days.add(entry.date);
       pairs.set(key, pair);
     }
   }
-  return [...pairs.values()].sort(mostFirst);
+  return [...pairs.values()].map(({ ids: [a, b], names, count, days: linked }) => (
+    { names, count, percent: percentOf(linked.size, days.get(a), days.get(b)) })).sort(mostFirst);
 }
 
 const dayNumber = (date) => Date.parse(`${date}T00:00Z`) / 86400000;
@@ -53,34 +75,31 @@ export function chanceOfOverlap(total, a, b, both) {
 // Pairs logged on the same day too often to be likely coincidence.
 export function foundPairs(entries, nameOf) {
   const total = countTrackedDays(entries);
-  const symptoms = new Map();
-  for (const { symptomId, name, date } of entries) {
-    if (!symptoms.has(symptomId)) symptoms.set(symptomId, { name: nameOf(symptomId, name), days: new Set() });
-    symptoms.get(symptomId).days.add(date);
-  }
-  const list = [...symptoms.values()];
+  const names = new Map(entries.map(({ symptomId, name }) => [symptomId, nameOf(symptomId, name)]));
+  const list = [...daysBySymptom(entries)].map(([id, days]) => ({ name: names.get(id), days }));
   const found = [];
   list.forEach((a, i) => {
     for (const b of list.slice(i + 1)) {
-      const count = [...a.days].filter((day) => b.days.has(day)).length;
+      const count = a.days.intersection(b.days).size;
       if (count >= MIN_DAYS && chanceOfOverlap(total, a.days.size, b.days.size, count) <= MAX_CHANCE) {
-        found.push({ names: [a.name, b.name], count });
+        found.push({ names: [a.name, b.name], count, percent: percentOf(count, a.days, b.days) });
       }
     }
   });
   return found.sort(mostFirst);
 }
 
-// One bar for each pair, with its count at the end.
+// One bar for each pair, with its count and percentage at the end.
 function drawGraph(id, pairs, unit, nothing) {
   const most = Math.max(...pairs.map(({ count }) => count));
-  document.getElementById(id).replaceChildren(...(pairs.length ? pairs.map(({ names, count }) => {
+  document.getElementById(id).replaceChildren(...(pairs.length ? pairs.map(({ names, count, percent }) => {
     const bar = el('span', { class: 'h-3.5 rounded-r bg-muted' });
-    bar.style.width = `${(count / most) * 88}%`;
+    bar.style.width = `${(count / most) * 74}%`;
     return el('li', { class: 'mt-5' },
       el('p', { class: 'text-lg leading-snug wrap-anywhere' }, names.join(' + ')),
       el('p', { class: 'mt-1.5 flex items-center gap-2.5 text-lg leading-none' }, bar, String(count),
-        el('span', { class: 'sr-only' }, count === 1 ? unit : `${unit}s`)));
+        el('span', { class: 'sr-only' }, count === 1 ? unit : `${unit}s`),
+        el('span', { class: 'text-base text-muted' }, `${percent}%`)));
   }) : [el('li', { class: 'mt-3 text-base text-muted' }, nothing)]));
 }
 
