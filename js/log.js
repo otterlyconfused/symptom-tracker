@@ -215,16 +215,17 @@ let editing;
 const ratingList = document.getElementById('rating-list');
 for (const group of new Set(RATINGS.map((item) => item.group))) {
   ratingList.append(
-    el('p', { class: 'mt-4 text-base text-muted' }, group),
+    el('p', { class: 'mt-4 text-base text-muted group-data-folded/list:hidden' }, group),
     ...RATINGS.filter((item) => item.group === group).map(({ rating, can, distraction }) => el('label', {
-      class: 'group flex min-h-12 items-center gap-3 border-b border-line py-2 has-focus-visible:outline-2',
+      class: 'group flex min-h-12 items-center gap-3 border-b border-line py-2 has-focus-visible:outline-2 group-data-folded/list:not-has-checked:hidden',
     },
     el('span', { class: 'w-8 shrink-0 text-2xl' }, String(rating)),
     el('span', { class: 'min-w-0 flex-1' },
-      el('span', { class: 'block text-base leading-snug underline-offset-4 group-has-checked:underline group-has-checked:decoration-1' }, can),
+      el('span', { class: 'block text-base leading-snug underline-offset-4 group-has-checked:underline group-has-checked:decoration-1 group-data-folded/list:no-underline' }, can),
       el('span', { class: 'hidden text-sm text-muted group-has-checked:text-ink group-data-pain/list:block' }, distraction)),
     el('input', { type: 'radio', name: 'rating', value: rating, class: 'peer sr-only' }),
-    el('span', { class: 'invisible text-xl peer-checked:visible', 'aria-hidden': 'true' }, '✓'))),
+    el('span', { class: 'invisible text-xl peer-checked:visible group-data-folded/list:hidden', 'aria-hidden': 'true' }, '✓'),
+    el('span', { class: 'hidden shrink-0 text-base text-muted underline decoration-1 underline-offset-4 group-data-folded/list:block' }, 'Change'))),
   );
 }
 
@@ -233,42 +234,39 @@ for (const group of new Set(RATINGS.map((item) => item.group))) {
 const isPain = () => 'pain' in ratingList.dataset;
 const setPain = (pain) => ratingList.toggleAttribute('data-pain', pain);
 
-// Correlate opens a list of the other symptoms. Any number can be checked, and they are saved with the entry.
+// Picking a number folds the other ratings away, and Correlate With takes their place: the other
+// symptoms, where any number can be checked. They are saved with the entry. Tapping the picked
+// rating brings the full list back.
 const related = document.getElementById('related');
 const relatedList = document.getElementById('related-list');
-const correlate = document.getElementById('entry-correlate');
 
 function fillRelated(ownId, linked) {
   const others = allSymptoms.filter(({ id }) => id !== ownId).map(({ id, name }) => ({ symptomId: id, name }));
   // A linked symptom that was later deleted from the list still shows, so its link isn't lost.
   const deleted = linked.filter((item) => !others.some(({ symptomId }) => symptomId === item.symptomId));
   const choices = [...others, ...deleted];
-  relatedList.replaceChildren(...(choices.length ? choices.map(({ symptomId, name }) => el('label', {
+  relatedList.replaceChildren(...choices.map(({ symptomId, name }) => el('label', {
     class: 'flex min-h-12 items-center gap-4 border-b border-line text-lg last:border-0',
   },
   el('input', {
     type: 'checkbox', value: symptomId, 'data-name': name, class: 'size-5 shrink-0 accent-muted',
     checked: linked.some((item) => item.symptomId === symptomId),
   }),
-  el('span', { class: 'min-w-0 wrap-anywhere' }, name))) : [el('p', { class: 'py-3 text-base text-muted' }, 'Add more symptoms to correlate them here.')]));
-  showRelated(false);
-  countRelated();
+  el('span', { class: 'min-w-0 wrap-anywhere' }, name))));
 }
 
 const checkedRelated = () => [...relatedList.querySelectorAll('input:checked')].map((box) => ({ symptomId: box.value, name: box.dataset.name }));
 
-function showRelated(isOpen) {
-  related.hidden = !isOpen;
-  correlate.setAttribute('aria-expanded', String(isOpen));
+const isFolded = () => 'folded' in ratingList.dataset;
+function setFolded(folded) {
+  ratingList.toggleAttribute('data-folded', folded);
+  related.hidden = !folded || relatedList.childElementCount === 0;
+  sheet.scrollTop = 0;
 }
-
-function countRelated() {
-  const count = checkedRelated().length;
-  correlate.textContent = count ? `Correlate (${count})` : 'Correlate';
-}
-
-correlate.addEventListener('click', () => showRelated(related.hidden));
-relatedList.addEventListener('change', countRelated);
+ratingList.addEventListener('click', (event) => {
+  // Tapping a row also clicks the choice inside it. Only that second click counts.
+  if (event.target.matches('input')) setFolded(!isFolded());
+});
 
 function openEntry({ symptom, category, entry }) {
   const now = new Date();
@@ -284,7 +282,7 @@ function openEntry({ symptom, category, entry }) {
   updateSaveButton();
   setPain(entry ? entry.pain : symptom.pain ?? soundsLikePain(symptom.name));
   sheet.showModal();
-  sheet.scrollTop = 0;
+  setFolded(Boolean(entry));
 }
 
 function updateSaveButton() {

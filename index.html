@@ -154,17 +154,16 @@
         <legend class="text-base text-muted">How much did it limit me?</legend>
         <div id="rating-list" class="group/list"></div>
       </fieldset>
+      <fieldset id="related" class="mt-6" hidden>
+        <legend class="text-base text-muted">Correlate With</legend>
+        <div id="related-list"></div>
+      </fieldset>
       <div class="mt-4 grid grid-cols-2 gap-3">
         <label class="block text-base">Day <input type="date" name="date" required class="mt-1.5 h-12 w-full min-w-0 appearance-none rounded-xl border border-line bg-panel px-3 text-base"></label>
         <label class="block text-base">Time <input type="time" name="time" required class="mt-1.5 h-12 w-full min-w-0 appearance-none rounded-xl border border-line bg-panel px-3 text-base"></label>
       </div>
       <div class="sticky bottom-0 mt-3 bg-surface pt-1 pb-safe">
-        <fieldset id="related" class="border-t border-line pt-3" hidden>
-          <legend class="sr-only">Correlate with other symptoms</legend>
-          <div id="related-list" class="max-h-64 overflow-y-auto overscroll-contain"></div>
-        </fieldset>
         <div class="flex gap-6">
-          <button id="entry-correlate" type="button" aria-expanded="false" aria-controls="related" class="min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50">Correlate</button>
           <button id="entry-save" type="submit" class="min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50 disabled:opacity-35">Save</button>
           <button id="entry-delete" type="button" class="min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50 text-danger" aria-label="Delete entry" hidden>Delete</button>
           <button id="entry-cancel" type="button" class="ml-auto min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50">Cancel</button>
