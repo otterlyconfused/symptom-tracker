@@ -28,7 +28,6 @@ You have standing permission to commit and push to `main` in this repo. Don't as
 
 - Pushing to `main` publishes the app within a few minutes. Push only working, checked changes.
 - Commit each finished change with a short, plain message. Pull before starting if the remote is ahead.
-- Never add Claude or AI attribution to commits, pull requests or code: no `Co-Authored-By`, no "Generated with", no session links.
 - After pushing, confirm the deployment succeeded (`gh api 'repos/{owner}/{repo}/pages/builds/latest'`), then say the update is ready: close the app fully and reopen it.
 - Never force-push or rewrite history unless the user approves it, for example to remove private information. To undo something, make a new commit that reverts it.
 
