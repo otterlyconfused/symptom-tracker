@@ -1,5 +1,6 @@
 import { getAll, recentEntries, remove, save } from './db.js';
 import { el, toast } from './dom.js';
+import { IMPACTS, impactName } from './impact.js';
 
 const RECENT_COUNT = 10;
 
@@ -83,7 +84,7 @@ async function showRecent() {
       el('span', { class: 'block truncate text-lg' }, entry.name),
       el('span', { class: 'block truncate text-sm text-muted' }, `${dayName(entry.date)} · ${timeName(entry.time)}`),
       entry.note ? el('span', { class: 'block truncate text-sm text-muted' }, entry.note) : null),
-    el('span', { class: 'shrink-0 text-lg', 'aria-label': `Severity ${entry.severity} of 5` }, String(entry.severity))))));
+    el('span', { class: 'shrink-0 text-lg', 'aria-label': `Affected the day: ${impactName(entry.impact)}` }, impactName(entry.impact))))));
 }
 
 const pad = (number) => String(number).padStart(2, '0');
@@ -104,6 +105,15 @@ const sheet = document.getElementById('entry-sheet');
 const form = document.getElementById('entry-form');
 let editing;
 
+document.getElementById('impact-list').append(...IMPACTS.map(({ level, name, meaning }) => el('label', {
+  class: 'group flex min-h-14 items-center justify-between gap-4 border-b border-line py-1.5 last:border-0 has-focus-visible:outline-2',
+},
+el('span', {},
+  el('span', { class: 'block text-lg leading-snug underline-offset-4 group-has-checked:underline group-has-checked:decoration-1' }, name),
+  el('span', { class: 'block text-sm text-muted group-has-checked:text-ink' }, meaning)),
+el('input', { type: 'radio', name: 'impact', value: level, class: 'peer sr-only' }),
+el('span', { class: 'invisible text-xl peer-checked:visible', 'aria-hidden': 'true' }, '✓'))));
+
 function openEntry({ symptom, category, entry }) {
   const now = new Date();
   editing = { symptom, category, entry, openedAt: now };
@@ -111,7 +121,7 @@ function openEntry({ symptom, category, entry }) {
   form.elements.date.value = entry?.date ?? dateValue(now);
   form.elements.time.value = entry?.time ?? timeValue(now);
   form.elements.note.value = entry?.note ?? '';
-  if (entry) form.elements.severity.value = String(entry.severity);
+  if (entry) form.elements.impact.value = String(entry.impact);
   document.getElementById('entry-category').textContent = (entry ? entry.category : category?.name) ?? '';
   document.getElementById('entry-name').textContent = entry?.name ?? symptom.name;
   document.getElementById('entry-delete').hidden = !entry;
@@ -121,7 +131,7 @@ function openEntry({ symptom, category, entry }) {
 }
 
 function updateSaveButton() {
-  document.getElementById('entry-save').disabled = !form.elements.severity.value;
+  document.getElementById('entry-save').disabled = !form.elements.impact.value;
 }
 
 form.addEventListener('change', updateSaveButton);
@@ -132,7 +142,7 @@ form.addEventListener('submit', async (event) => {
   if (button.disabled) return;
   button.disabled = true;
   const { symptom, category, entry, openedAt } = editing;
-  const { date, time, severity, note } = form.elements;
+  const { date, time, impact, note } = form.elements;
   // A new entry gets the moment it is saved, unless another day or time was picked.
   if (!entry && date.value === dateValue(openedAt) && time.value === timeValue(openedAt)) {
     const now = new Date();
@@ -142,7 +152,7 @@ form.addEventListener('submit', async (event) => {
   try {
     await save('entries', {
       ...(entry ?? { type: 'symptom', symptomId: symptom.id, name: symptom.name, category: category?.name ?? null }),
-      severity: Number(severity.value),
+      impact: Number(impact.value),
       note: note.value.trim(),
       date: date.value,
       time: time.value,

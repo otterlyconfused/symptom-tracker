@@ -1,6 +1,6 @@
 // Everything the person records, kept only on this device in IndexedDB.
 //
-// entries:    { id, type: 'symptom', symptomId, name, category, severity (1-5), note,
+// entries:    { id, type: 'symptom', symptomId, name, category, impact (1-5, see impact.js), note,
 //               date: 'YYYY-MM-DD', time: 'HH:MM', utcOffset (minutes), createdAt, updatedAt }
 // categories: { id, name, createdAt, updatedAt }
 // symptoms:   { id, name, categoryId, createdAt, updatedAt }

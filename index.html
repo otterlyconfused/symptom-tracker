@@ -143,26 +143,9 @@
     <form id="entry-form" class="px-5 pt-6 pb-safe">
       <p id="entry-category" class="capitalize text-base text-muted"></p>
       <h2 id="entry-name" class="capitalize text-2xl wrap-anywhere"></h2>
-      <fieldset class="mt-5">
-        <legend class="text-base">How bad is it?</legend>
-        <div class="mt-2 grid grid-cols-5 gap-2.5">
-          <label class="grid h-14 place-items-center text-xl text-muted underline-offset-8 has-checked:text-3xl has-checked:text-ink has-checked:underline has-checked:decoration-1 has-focus-visible:outline-2">
-            <input type="radio" name="severity" value="1" class="sr-only">1
-          </label>
-          <label class="grid h-14 place-items-center text-xl text-muted underline-offset-8 has-checked:text-3xl has-checked:text-ink has-checked:underline has-checked:decoration-1 has-focus-visible:outline-2">
-            <input type="radio" name="severity" value="2" class="sr-only">2
-          </label>
-          <label class="grid h-14 place-items-center text-xl text-muted underline-offset-8 has-checked:text-3xl has-checked:text-ink has-checked:underline has-checked:decoration-1 has-focus-visible:outline-2">
-            <input type="radio" name="severity" value="3" class="sr-only">3
-          </label>
-          <label class="grid h-14 place-items-center text-xl text-muted underline-offset-8 has-checked:text-3xl has-checked:text-ink has-checked:underline has-checked:decoration-1 has-focus-visible:outline-2">
-            <input type="radio" name="severity" value="4" class="sr-only">4
-          </label>
-          <label class="grid h-14 place-items-center text-xl text-muted underline-offset-8 has-checked:text-3xl has-checked:text-ink has-checked:underline has-checked:decoration-1 has-focus-visible:outline-2">
-            <input type="radio" name="severity" value="5" class="sr-only">5
-          </label>
-        </div>
-        <div class="mt-1.5 flex justify-between text-sm text-muted" aria-hidden="true"><span>Mild</span><span>Severe</span></div>
+      <fieldset class="mt-4">
+        <legend class="text-base text-muted">How much does it affect your normal day?</legend>
+        <div id="impact-list" class="mt-1"></div>
       </fieldset>
       <div class="mt-4 grid grid-cols-2 gap-3">
         <label class="block text-base">Day <input type="date" name="date" required class="mt-1.5 h-12 w-full min-w-0 appearance-none rounded-xl border border-line bg-panel px-3 text-base"></label>
