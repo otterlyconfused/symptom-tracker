@@ -9,7 +9,7 @@ export const MESSAGES = [
   ['Don’t forget', 'to breathe'],
   ['You’ve', 'got this'],
   ['Believe', 'in yourself'],
-  ['Every step', 'counts'],
+  ['Every little', 'win counts'],
 ];
 
 // Where the swirl joins each letter: its offset from the swirl's own start, and
