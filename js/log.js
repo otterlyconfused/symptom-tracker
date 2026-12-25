@@ -394,6 +394,20 @@ function closeName() {
 }
 addEventListener('hashchange', closeName);
 
+// Tapping anywhere outside an open box closes it. A link that opens or closes a box has
+// already done so by then, so this only closes one that was open before the tap and still is.
+// The listeners are on <main> because iOS ignores taps on plain areas of the whole page.
+const page = document.querySelector('main');
+let openBefore = {};
+page.addEventListener('click', () => { openBefore = { panel: openPanel, opener: nameOpener }; }, true);
+page.addEventListener('click', ({ target }) => {
+  if (openPanel && openPanel === openBefore.panel && !openPanel.contains(target)) {
+    openPanel.remove();
+    openPanel = undefined;
+  }
+  if (nameOpener && nameOpener === openBefore.opener && !nameForm.contains(target)) closeName();
+});
+
 // Opens the typing space under the links, or closes it if this link opened it.
 // For a symptom, it also offers the categories, if there are any.
 function askName(opener, { placeholder, pickFrom = [], picked, action }) {
