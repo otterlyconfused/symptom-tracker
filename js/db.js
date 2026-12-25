@@ -102,19 +102,6 @@ export function remove(store, id) {
   });
 }
 
-export function recentEntries(limit) {
-  return transact(['entries'], 'readonly', (transaction, done) => {
-    const found = [];
-    done(found);
-    transaction.objectStore('entries').index('when').openCursor(null, 'prev').onsuccess = (event) => {
-      const cursor = event.target.result;
-      if (!cursor) return;
-      found.push(cursor.value);
-      if (found.length < limit) cursor.continue();
-    };
-  });
-}
-
 // Adds records from a backup. Nothing is deleted, and where a record is already
 // here, the most recently changed copy wins. All or nothing.
 export function merge(data) {

@@ -1,10 +1,8 @@
-import { getAll, recentEntries, remove, save, updateSymptom } from './db.js';
+import { getAll, remove, save, updateSymptom } from './db.js';
 import { el, toast } from './dom.js';
-import { findRating, RATINGS, ratingsOf } from './ratings.js';
+import { RATINGS, ratingsOf } from './ratings.js';
 import { closeOnSwipeDown } from './swipe.js';
-import { dateValue, dayName, isActive, minuteOf, monthDay, offsetAt, readWhen, setWhen, timeName, timeValue, typeOver } from './when.js';
-
-const RECENT_COUNT = 10;
+import { dateValue, isActive, minuteOf, offsetAt, readWhen, setWhen, timeValue, typeOver } from './when.js';
 
 const openCategories = new Set(); // in the order they were opened
 let categories = [];
@@ -29,10 +27,9 @@ export async function showLog() {
     symptomRow(symptom, categories.find(({ id }) => id === symptom.categoryId)))));
   document.getElementById('symptom-section').hidden = symptoms.length === 0;
   document.getElementById('nothing-yet').hidden = symptoms.length > 0;
-  await showRecent();
 }
 
-// The Categories, Symptoms and Recently Logged buttons open and close the lists under them.
+// The Categories and Symptoms buttons open and close the lists under them.
 function setSection(button, isOpen) {
   button.setAttribute('aria-expanded', String(isOpen));
   document.getElementById(button.getAttribute('aria-controls')).hidden = !isOpen;
@@ -40,8 +37,6 @@ function setSection(button, isOpen) {
 for (const button of document.querySelectorAll('[data-toggle]')) {
   button.addEventListener('click', () => setSection(button, button.getAttribute('aria-expanded') !== 'true'));
 }
-// Recently Logged is closed each time the page is opened.
-addEventListener('hashchange', () => setSection(document.querySelector('[aria-controls="recent-list"]'), false));
 const openSection = (listId) => setSection(document.querySelector(`[data-toggle][aria-controls="${listId}"]`), true);
 
 const LINK = 'min-h-12 px-1.5 text-muted underline decoration-1 underline-offset-4 active:opacity-50';
@@ -60,7 +55,7 @@ function symptomRow(symptom, category) {
         on: { click: () => {
           const entry = activeEntries.get(symptom.id);
           if (entry) openUpdate(entry, showLog);
-          else openEntry({ symptom, category });
+          else openSheet({ symptom, category });
         } },
       }, symptom.name),
       el('div', { class: '-mr-1.5 flex shrink-0 text-sm' },
@@ -177,38 +172,7 @@ function categoryRow(category) {
   return el('li', { class: 'border-b border-line' }, button, list);
 }
 
-// Recently logged
-
-// When an entry ended, if that is known.
-function endName({ active, date, endDate, endTime }) {
-  if (active) return ' · Active';
-  if (!endDate) return '';
-  return ` to ${endDate === date ? '' : `${monthDay(endDate)}, `}${timeName(endTime)}`;
-}
-
-async function showRecent() {
-  const entries = await recentEntries(RECENT_COUNT);
-  document.getElementById('recent').hidden = entries.length === 0;
-  document.getElementById('recent-list').replaceChildren(...entries.map((entry) => {
-    const { group, can, distraction } = findRating(entry.rating);
-    const details = [
-      `${dayName(entry.date)} · ${timeName(entry.time)}${endName(entry)}`,
-      can,
-      distraction,
-    ];
-    return el('li', { class: 'border-b border-line' }, el('button', {
-      type: 'button',
-      class: 'block min-h-16 w-full py-2 text-left active:opacity-60',
-      on: { click: () => openEntry({ entry }) },
-    },
-    el('span', { class: 'flex justify-between gap-4 text-lg' },
-      el('span', { class: 'truncate' }, entry.name),
-      el('span', { class: 'shrink-0' }, `${entry.rating} · ${group}`)),
-    ...details.map((detail) => el('span', { class: 'block truncate text-sm text-muted' }, detail))));
-  }));
-}
-
-// The sheet for adding or changing one entry
+// The sheet for logging a symptom, or adding a rating to one that is active
 
 const sheet = document.getElementById('entry-sheet');
 const form = document.getElementById('entry-form');
@@ -244,24 +208,21 @@ ratingList.addEventListener('click', (event) => {
 
 // The same sheet, for adding a rating at a new time to a symptom that is active.
 export function openUpdate(entry, onSaved) {
-  openEntry({ entry, isUpdate: true, onSaved });
+  openSheet({ entry, onSaved });
 }
 
-// Without isUpdate, an entry opens to be corrected: when it started, and its latest rating.
-function openEntry({ symptom, category, entry, isUpdate = false, onSaved = showLog }) {
+function openSheet({ symptom, category, entry, onSaved = showLog }) {
   const now = new Date();
-  editing = { symptom, category, entry, isUpdate, onSaved, openedAt: now };
+  editing = { symptom, category, entry, onSaved, openedAt: now };
   form.reset();
-  setWhen(form.elements.date, entry && !isUpdate ? entry.date : dateValue(now));
-  setWhen(form.elements.time, entry && !isUpdate ? entry.time : timeValue(now));
+  setWhen(form.elements.date, dateValue(now));
+  setWhen(form.elements.time, timeValue(now));
   showProblem('');
-  if (entry && !isUpdate) form.elements.rating.value = String(entry.rating);
-  document.getElementById('entry-category').textContent = [entry ? entry.category : category?.name, entry?.active && 'Active'].filter(Boolean).join(' · ');
+  document.getElementById('entry-category').textContent = [entry ? entry.category : category?.name, entry && 'Active'].filter(Boolean).join(' · ');
   document.getElementById('entry-name').textContent = entry?.name ?? symptom.name;
-  document.getElementById('entry-delete').hidden = !entry || isUpdate;
   updateSaveButton();
   sheet.showModal();
-  setFolded(Boolean(entry) && !isUpdate);
+  setFolded(false);
 }
 
 typeOver(form.elements.date);
@@ -291,33 +252,22 @@ form.addEventListener('submit', async (event) => {
     form.elements[date ? 'time' : 'date'].focus();
     return;
   }
-  const { symptom, category, entry, isUpdate, onSaved, openedAt } = editing;
-  // Something new gets the moment it is saved, unless another day or time was typed.
-  if ((!entry || isUpdate) && date === dateValue(openedAt) && time === timeValue(openedAt)) {
+  const { symptom, category, entry, onSaved, openedAt } = editing;
+  // It gets the moment it is saved, unless another day or time was typed.
+  if (date === dateValue(openedAt) && time === timeValue(openedAt)) {
     const now = new Date();
     date = dateValue(now);
     time = timeValue(now);
   }
-  const isSameStart = entry && !isUpdate && entry.date === date && entry.time === time;
-  const when = { date, time, utcOffset: isSameStart ? entry.utcOffset : offsetAt(date, time) };
-  const picked = { ...when, rating: Number(rating.value) };
+  const picked = { rating: Number(rating.value), date, time, utcOffset: offsetAt(date, time) };
 
   let record;
   let problem = '';
-  if (isUpdate) {
-    if (minuteOf(when) < minuteOf(entry)) problem = 'That’s before it started.';
-    else if (minuteOf(when) > Date.now() / 60000) problem = 'That hasn’t happened yet.';
+  if (entry) {
+    if (minuteOf(picked) < minuteOf(entry)) problem = 'That’s before it started.';
+    else if (minuteOf(picked) > Date.now() / 60000) problem = 'That hasn’t happened yet.';
     const ratings = [...ratingsOf(entry), picked].sort((a, b) => minuteOf(a) - minuteOf(b));
     record = { ...entry, rating: ratings.at(-1).rating, ratings };
-  } else if (entry) {
-    const [first, ...updates] = ratingsOf(entry);
-    if (updates.length && minuteOf(when) > minuteOf(updates[0])) problem = 'That’s after it was updated.';
-    else if (entry.endDate && minuteOf(when) > minuteOf({ date: entry.endDate, time: entry.endTime, utcOffset: entry.endUtcOffset })) {
-      problem = 'That’s after it ended.';
-    }
-    const ratings = [{ ...first, ...when }, ...updates];
-    ratings.push({ ...ratings.pop(), rating: picked.rating });
-    record = { ...entry, ...picked, ratings };
   } else {
     record = {
       type: 'symptom', active: true, symptomId: symptom.id, name: symptom.name, category: category?.name ?? null, ...picked, ratings: [picked],
@@ -329,7 +279,7 @@ form.addEventListener('submit', async (event) => {
   try {
     await save('entries', record);
     sheet.close();
-    toast(isUpdate ? `${entry.name} updated` : entry ? 'Changes saved' : `${symptom.name} saved`);
+    toast(entry ? `${entry.name} updated` : `${symptom.name} saved`);
     await onSaved();
   } catch (error) {
     failed(error);
@@ -339,18 +289,6 @@ form.addEventListener('submit', async (event) => {
 
 document.getElementById('entry-cancel').addEventListener('click', () => sheet.close());
 closeOnSwipeDown(sheet);
-
-document.getElementById('entry-delete').addEventListener('click', async () => {
-  if (!confirm(`Delete this ${editing.entry.name} entry?`)) return;
-  try {
-    await remove('entries', editing.entry.id);
-    sheet.close();
-    toast('Entry deleted');
-    await showLog();
-  } catch (error) {
-    failed(error);
-  }
-});
 
 // Adding symptoms and categories
 

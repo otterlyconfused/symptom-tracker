@@ -75,10 +75,11 @@
         <button type="button" data-toggle aria-expanded="true" aria-controls="symptoms" class="group flex min-h-12 items-center gap-3 text-[1.375rem] active:opacity-50">Symptoms<span class="size-2.5 shrink-0 -translate-y-0.5 rotate-45 border-r-2 border-b-2 border-muted transition-transform group-aria-expanded:translate-y-0.5 group-aria-expanded:-rotate-135" aria-hidden="true"></span></button>
         <div id="symptoms" class="pl-4"></div>
       </div>
-      <div id="recent" class="mt-4" hidden>
-        <button type="button" data-toggle aria-expanded="false" aria-controls="recent-list" class="group flex min-h-12 items-center gap-3 text-[1.375rem] active:opacity-50">Recently Logged<span class="size-2.5 shrink-0 -translate-y-0.5 rotate-45 border-r-2 border-b-2 border-muted transition-transform group-aria-expanded:translate-y-0.5 group-aria-expanded:-rotate-135" aria-hidden="true"></span></button>
-        <ul id="recent-list" hidden></ul>
-      </div>
+    </section>
+
+    <section data-page="history" hidden>
+      <h1 class="mt-2 text-3xl">Historical Symptoms</h1>
+      <div id="history-list"></div>
     </section>
 
     <section data-page="correlations" hidden>
@@ -141,6 +142,7 @@
       <nav class="mt-2 pl-2">
         <ul>
           <li class="border-b border-line last:border-0"><a href="#log" class="flex min-h-16 items-center text-xl active:opacity-50">Log Symptoms</a></li>
+          <li class="border-b border-line last:border-0"><a href="#history" class="flex min-h-16 items-center text-xl active:opacity-50">Historical Symptoms</a></li>
           <li class="border-b border-line last:border-0"><a href="#correlations" class="flex min-h-16 items-center text-xl active:opacity-50">Correlations</a></li>
           <li class="border-b border-line last:border-0"><a href="#journal" class="flex min-h-16 items-center text-xl active:opacity-50">Journalling</a></li>
           <li class="border-b border-line last:border-0"><a href="#graphs" class="flex min-h-16 items-center text-xl active:opacity-50">Graphs</a></li>
@@ -150,6 +152,8 @@
       </nav>
     </div>
   </dialog>
+
+  <dialog id="editor" class="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-surface bg-paint text-ink [-webkit-tap-highlight-color:transparent]"></dialog>
 
   <dialog id="entry-sheet" aria-labelledby="entry-name" class="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[88dvh] w-full max-w-none translate-y-full overflow-y-auto overscroll-contain rounded-t-3xl border-t border-line bg-surface text-ink transition-all transition-discrete duration-300 backdrop:bg-black/70 open:translate-y-0 motion-reduce:transition-none starting:open:translate-y-full">
     <form id="entry-form" class="px-5 pt-6">
@@ -167,7 +171,6 @@
       <div class="sticky bottom-0 mt-3 bg-surface pt-1 pb-safe">
         <div class="flex gap-6">
           <button id="entry-save" type="submit" class="min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50 disabled:opacity-35">Save</button>
-          <button id="entry-delete" type="button" class="min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50 text-danger" aria-label="Delete entry" hidden>Delete</button>
           <button id="entry-cancel" type="button" class="ml-auto min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50">Cancel</button>
         </div>
       </div>

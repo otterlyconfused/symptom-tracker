@@ -94,3 +94,17 @@ export function typeOver(field) {
     field.blur();
   });
 }
+
+// The day and time of a minute, on the same clock as "like". An entry made in another time zone
+// keeps that zone's clock. Otherwise it is this phone's, including any clock change since.
+export function placeAt(minute, like) {
+  const isHere = offsetAt(like.date, like.time) === like.utcOffset;
+  const utcOffset = isHere ? -new Date(minute * 60000).getTimezoneOffset() : like.utcOffset ?? 0;
+  const [date, time] = new Date((minute + utcOffset) * 60000).toISOString().split('T');
+  return { date, time: time.slice(0, 5), utcOffset };
+}
+
+// The other way around: a typed day and time, on the same clock as "like".
+export const onClockOf = ({ date, time }, like) => ({
+  date, time, utcOffset: offsetAt(like.date, like.time) === like.utcOffset ? offsetAt(date, time) : like.utcOffset ?? 0,
+});

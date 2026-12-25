@@ -19,3 +19,9 @@ export function toast(message) {
   clearTimeout(hideToast);
   hideToast = setTimeout(() => delete box.dataset.shown, 2500);
 }
+
+// The arrow on anything that opens a list. It flips when the button around it (a "group") is open.
+export const arrow = () => el('span', {
+  class: 'size-2.5 shrink-0 -translate-y-0.5 rotate-45 border-r-2 border-b-2 border-muted transition-transform group-aria-expanded:translate-y-0.5 group-aria-expanded:-rotate-135',
+  'aria-hidden': 'true',
+});
