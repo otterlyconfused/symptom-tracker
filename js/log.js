@@ -39,7 +39,14 @@ for (const button of document.querySelectorAll('[data-toggle]')) {
 const openSection = (listId) => setSection(document.querySelector(`[data-toggle][aria-controls="${listId}"]`), true);
 
 function symptomRow(symptom, category) {
-  return el('button', { type: 'button', class: 'block min-h-12 w-full text-left text-lg wrap-anywhere active:opacity-50', on: { click: () => openEntry({ symptom, category }) } }, symptom.name);
+  return el('div', { class: 'flex min-h-12 items-center gap-5 text-lg' },
+    el('span', { class: 'min-w-0 wrap-anywhere' }, symptom.name),
+    el('button', {
+      type: 'button',
+      class: 'min-h-12 shrink-0 underline decoration-1 underline-offset-4 active:opacity-50',
+      'aria-label': `Log Now: ${symptom.name}`,
+      on: { click: () => openEntry({ symptom, category }) },
+    }, 'Log Now'));
 }
 
 // The arrow is two sides of a turned square. It points down, and up when open.
