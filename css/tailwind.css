@@ -78,6 +78,22 @@
   }
 }
 
+/* The words that open the lists. Optima has no thin or narrow version, so the letters are
+   squeezed, and an outline in the background color shaves their edges. The outline would
+   hide a normal underline, so the line is a border. */
+@utility list-heading {
+  display: inline-block;
+  border-bottom: 1px solid currentColor;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transform: scaleX(0.78);
+  transform-origin: left;
+  -webkit-text-stroke: 0.45px var(--color-surface);
+}
+
 /* Wall paint finish: a fine speckle with crisp edges, lit from the top left.
    Its lighting-color must match --color-surface. Drawn in code, so it works offline. */
 @utility bg-paint {
