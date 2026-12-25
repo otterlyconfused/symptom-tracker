@@ -46,7 +46,7 @@ Rules:
 
 - Run `scripts/build-css.sh` after changing any class name or `css/tailwind.css`, and commit the result. Without this, new styles silently don't appear.
 - Write class names out in full in `index.html` or `js/`. Tailwind can't find names assembled from pieces, such as `bg-${color}-500`. If classes go anywhere else, add an `@source` line.
-- Put shared colors in `@theme`. The app is Prussian blue with a linen texture in both light and dark mode, so colors are single values, not `light-dark()` pairs.
+- Put shared colors in `@theme`. The app is dark Prussian blue with a wall paint texture in both light and dark mode, so colors are single values, not `light-dark()` pairs.
 - Use relative URLs (`js/app.js`, not `/js/app.js`). The live app is in a subfolder.
 - Libraries are fine when they save real work, such as charts. Save a copy in `vendor/`; never load from a CDN.
 - Only Safari on current iOS matters, so use modern web features freely.
