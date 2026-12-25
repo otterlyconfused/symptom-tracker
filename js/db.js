@@ -6,7 +6,7 @@
 // symptoms:   { id, name, categoryId, createdAt, updatedAt }
 //
 // category and categoryId are null for a symptom without a category.
-// The app comes with no categories or symptoms; the person adds them all.
+// The app comes with no categories or symptoms. The person adds them all.
 // date and time are the local clock at the entry, so travel never moves an entry
 // to another day. Entries keep their own copy of the names, so they still make
 // sense if a symptom is later removed from the list.

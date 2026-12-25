@@ -63,8 +63,14 @@
           <button type="submit" class="ml-auto min-h-12 shrink-0 px-4 text-lg active:opacity-50">Save +</button>
         </div>
       </form>
-      <div id="uncategorized" class="mt-3 flex flex-wrap gap-2.5" hidden></div>
-      <ul id="categories" class="mt-4"></ul>
+      <div id="category-section" class="mt-4" hidden>
+        <button type="button" data-toggle aria-expanded="true" aria-controls="categories" class="min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50">Categories</button>
+        <ul id="categories"></ul>
+      </div>
+      <div id="symptom-section" class="mt-4" hidden>
+        <button type="button" data-toggle aria-expanded="true" aria-controls="symptoms" class="min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50">Symptoms</button>
+        <div id="symptoms" class="pl-4"></div>
+      </div>
       <div id="recent" class="mt-6" hidden>
         <h2 class="text-xl">Recently Logged</h2>
         <ul id="recent-list" class="mt-2"></ul>
@@ -93,12 +99,12 @@
         <li class="border-b border-line py-6 last:border-0">
           <h2 class="text-xl">Backup</h2>
           <p class="mt-1 text-base text-muted">A full copy of everything, to keep somewhere safe such as iCloud Drive. Your entries are only on this phone, so do this now and then.</p>
-          <button id="backup-save" type="button" class="mt-4 min-h-14 w-full rounded-xl px-4 text-lg active:opacity-70 bg-ink text-surface">Save a backup</button>
+          <button id="backup-save" type="button" class="mt-1 min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50">Save a backup</button>
         </li>
         <li class="border-b border-line py-6 last:border-0">
           <h2 class="text-xl">Import</h2>
           <p class="mt-1 text-base text-muted">Brings back what’s in a backup. It never deletes anything.</p>
-          <label class="mt-4 grid min-h-14 w-full rounded-xl px-4 text-lg active:opacity-70 place-items-center border border-line bg-panel has-focus-visible:outline-2">
+          <label class="mt-1 inline-flex items-center min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50 has-focus-visible:outline-2">
             Choose a backup
             <input id="import-file" type="file" accept=".json,application/json" class="sr-only">
           </label>
@@ -106,7 +112,7 @@
         <li class="border-b border-line py-6 last:border-0">
           <h2 class="text-xl">Export</h2>
           <p class="mt-1 text-base text-muted">A list of your entries that opens in Numbers or Excel, to read, print or share.</p>
-          <button id="export-save" type="button" class="mt-4 min-h-14 w-full rounded-xl px-4 text-lg active:opacity-70 border border-line bg-panel">Export a spreadsheet</button>
+          <button id="export-save" type="button" class="mt-1 min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50">Export a spreadsheet</button>
         </li>
       </ul>
     </section>
@@ -140,19 +146,19 @@
       <fieldset class="mt-5">
         <legend class="text-base">How bad is it?</legend>
         <div class="mt-2 grid grid-cols-5 gap-2.5">
-          <label class="grid h-14 place-items-center rounded-xl border border-line bg-panel text-xl has-checked:border-ink has-checked:bg-ink has-checked:text-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
+          <label class="grid h-14 place-items-center text-xl text-muted underline-offset-8 has-checked:text-3xl has-checked:text-ink has-checked:underline has-checked:decoration-1 has-focus-visible:outline-2">
             <input type="radio" name="severity" value="1" class="sr-only">1
           </label>
-          <label class="grid h-14 place-items-center rounded-xl border border-line bg-panel text-xl has-checked:border-ink has-checked:bg-ink has-checked:text-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
+          <label class="grid h-14 place-items-center text-xl text-muted underline-offset-8 has-checked:text-3xl has-checked:text-ink has-checked:underline has-checked:decoration-1 has-focus-visible:outline-2">
             <input type="radio" name="severity" value="2" class="sr-only">2
           </label>
-          <label class="grid h-14 place-items-center rounded-xl border border-line bg-panel text-xl has-checked:border-ink has-checked:bg-ink has-checked:text-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
+          <label class="grid h-14 place-items-center text-xl text-muted underline-offset-8 has-checked:text-3xl has-checked:text-ink has-checked:underline has-checked:decoration-1 has-focus-visible:outline-2">
             <input type="radio" name="severity" value="3" class="sr-only">3
           </label>
-          <label class="grid h-14 place-items-center rounded-xl border border-line bg-panel text-xl has-checked:border-ink has-checked:bg-ink has-checked:text-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
+          <label class="grid h-14 place-items-center text-xl text-muted underline-offset-8 has-checked:text-3xl has-checked:text-ink has-checked:underline has-checked:decoration-1 has-focus-visible:outline-2">
             <input type="radio" name="severity" value="4" class="sr-only">4
           </label>
-          <label class="grid h-14 place-items-center rounded-xl border border-line bg-panel text-xl has-checked:border-ink has-checked:bg-ink has-checked:text-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
+          <label class="grid h-14 place-items-center text-xl text-muted underline-offset-8 has-checked:text-3xl has-checked:text-ink has-checked:underline has-checked:decoration-1 has-focus-visible:outline-2">
             <input type="radio" name="severity" value="5" class="sr-only">5
           </label>
         </div>
@@ -163,13 +169,15 @@
         <label class="block text-base">Time <input type="time" name="time" required class="mt-1.5 h-12 w-full min-w-0 appearance-none rounded-xl border border-line bg-panel px-3 text-base"></label>
       </div>
       <label class="mt-4 block text-base">Note (optional) <textarea name="note" rows="2" class="mt-1.5 block w-full resize-none rounded-xl border border-line bg-panel p-3 text-base"></textarea></label>
-      <button id="entry-save" type="submit" class="mt-5 min-h-14 w-full rounded-xl bg-ink px-4 text-lg text-surface active:opacity-70 disabled:opacity-35">Save</button>
-      <button id="entry-cancel" type="button" class="mt-1 min-h-12 w-full text-lg active:opacity-50">Cancel</button>
-      <button id="entry-delete" type="button" class="min-h-12 w-full text-base text-danger active:opacity-50" hidden>Delete entry</button>
-      <button id="symptom-remove" type="button" class="min-h-12 w-full text-base text-muted active:opacity-50" hidden>Remove from my list</button>
+      <div class="mt-3 flex gap-8">
+        <button id="entry-save" type="submit" class="min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50 disabled:opacity-35">Save</button>
+        <button id="entry-cancel" type="button" class="min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50">Cancel</button>
+        <button id="entry-delete" type="button" class="min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50 ml-auto text-danger" hidden>Delete entry</button>
+        <button id="symptom-remove" type="button" class="min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50 ml-auto text-muted" hidden>Remove from my list</button>
+      </div>
     </form>
   </dialog>
 
-  <div id="toast" role="status" class="pointer-events-none fixed inset-x-5 top-[calc(env(safe-area-inset-top)+0.75rem)] mx-auto w-fit max-w-full rounded-full bg-ink px-5 py-3 text-base text-surface opacity-0 transition-opacity duration-300 data-shown:opacity-100"></div>
+  <div id="toast" role="status" class="pointer-events-none fixed inset-x-0 top-0 bg-surface px-5 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-4 text-center text-lg opacity-0 transition-opacity duration-300 data-shown:opacity-100"></div>
 </body>
 </html>

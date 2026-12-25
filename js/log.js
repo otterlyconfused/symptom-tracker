@@ -2,7 +2,6 @@ import { getAll, recentEntries, remove, save } from './db.js';
 import { el, toast } from './dom.js';
 
 const RECENT_COUNT = 10;
-const CHIP = 'min-h-12 rounded-full border border-line bg-panel px-4 text-base active:bg-line';
 
 const openCategories = new Set(); // in the order they were opened
 let categories = [];
@@ -18,41 +17,55 @@ export async function showLog() {
     symptoms: symptoms.filter((symptom) => symptom.categoryId === category.id),
   }));
   uncategorized = symptoms.filter((symptom) => !categories.some(({ id }) => id === symptom.categoryId));
-  document.getElementById('uncategorized').replaceChildren(...uncategorized.map((symptom) => symptomChip(symptom)));
-  document.getElementById('uncategorized').hidden = uncategorized.length === 0;
   document.getElementById('categories').replaceChildren(...categories.map(categoryRow));
-  document.getElementById('nothing-yet').hidden = categories.length + symptoms.length > 0;
+  document.getElementById('category-section').hidden = categories.length === 0;
+  // Every symptom is listed here, including those that are also in a category.
+  document.getElementById('symptoms').replaceChildren(...symptoms.map((symptom) => (
+    symptomRow(symptom, categories.find(({ id }) => id === symptom.categoryId)))));
+  document.getElementById('symptom-section').hidden = symptoms.length === 0;
+  document.getElementById('nothing-yet').hidden = symptoms.length > 0;
   await showRecent();
 }
 
-function symptomChip(symptom, category) {
-  return el('button', { type: 'button', class: CHIP, on: { click: () => openEntry({ symptom, category }) } }, symptom.name);
+// The Categories and Symptoms buttons open and close the lists under them.
+function setSection(button, isOpen) {
+  button.setAttribute('aria-expanded', String(isOpen));
+  document.getElementById(button.getAttribute('aria-controls')).hidden = !isOpen;
+}
+for (const button of document.querySelectorAll('[data-toggle]')) {
+  button.addEventListener('click', () => setSection(button, button.getAttribute('aria-expanded') !== 'true'));
+}
+const openSection = (listId) => setSection(document.querySelector(`[data-toggle][aria-controls="${listId}"]`), true);
+
+function symptomRow(symptom, category) {
+  return el('button', { type: 'button', class: 'block min-h-12 w-full text-left text-lg wrap-anywhere active:opacity-50', on: { click: () => openEntry({ symptom, category }) } }, symptom.name);
 }
 
+// The arrow is two sides of a turned square. It points down, and up when open.
 function categoryRow(category) {
   const isOpen = openCategories.has(category.id);
-  const chips = el('div', { id: `symptoms-${category.id}`, class: 'flex flex-wrap gap-2.5 pb-5', hidden: !isOpen },
-    ...category.symptoms.map((symptom) => symptomChip(symptom, category)),
+  const list = el('div', { id: `symptoms-${category.id}`, class: 'pb-3 pl-4', hidden: !isOpen },
+    ...category.symptoms.map((symptom) => symptomRow(symptom, category)),
     ...(category.symptoms.length ? [] : [
       el('p', { class: 'flex min-h-12 items-center text-base text-muted' }, 'No symptoms yet'),
-      el('button', { type: 'button', class: 'min-h-12 px-3 text-base text-muted underline', on: { click: () => removeCategory(category) } }, 'Remove category'),
+      el('button', { type: 'button', class: 'min-h-12 text-base text-muted underline underline-offset-4', on: { click: () => removeCategory(category) } }, 'Remove category'),
     ]),
   );
   const button = el('button', {
     type: 'button',
     class: 'group flex min-h-16 w-full items-center justify-between text-left text-xl capitalize',
     'aria-expanded': String(isOpen),
-    'aria-controls': chips.id,
+    'aria-controls': list.id,
     on: {
       click: () => {
-        chips.hidden = !chips.hidden;
-        button.setAttribute('aria-expanded', String(!chips.hidden));
-        if (chips.hidden) openCategories.delete(category.id);
+        list.hidden = !list.hidden;
+        button.setAttribute('aria-expanded', String(!list.hidden));
+        if (list.hidden) openCategories.delete(category.id);
         else openCategories.add(category.id);
       },
     },
-  }, category.name, el('span', { class: 'text-2xl text-muted transition-transform group-aria-expanded:rotate-45', 'aria-hidden': 'true' }, '+'));
-  return el('li', { class: 'border-b border-line' }, button, chips);
+  }, category.name, el('span', { class: 'mr-1 size-3 shrink-0 rotate-45 border-r-2 border-b-2 border-muted transition-transform group-aria-expanded:-rotate-135', 'aria-hidden': 'true' }));
+  return el('li', { class: 'border-b border-line' }, button, list);
 }
 
 // Recently logged
@@ -70,7 +83,7 @@ async function showRecent() {
       el('span', { class: 'block truncate text-lg' }, entry.name),
       el('span', { class: 'block truncate text-sm text-muted' }, `${dayName(entry.date)} · ${timeName(entry.time)}`),
       entry.note ? el('span', { class: 'block truncate text-sm text-muted' }, entry.note) : null),
-    el('span', { class: 'grid size-10 shrink-0 place-items-center rounded-full border border-line text-base', 'aria-label': `Severity ${entry.severity} of 5` }, String(entry.severity))))));
+    el('span', { class: 'shrink-0 text-lg', 'aria-label': `Severity ${entry.severity} of 5` }, String(entry.severity))))));
 }
 
 const pad = (number) => String(number).padStart(2, '0');
@@ -245,6 +258,7 @@ document.getElementById('add-category').addEventListener('click', (event) => ask
   action: async (name) => {
     const existing = categories.find(sameName(name));
     const category = existing ?? await save('categories', { name });
+    openSection('categories');
     await showCategory(category.id);
     toast(existing ? `${category.name} is already there` : `${category.name} added`);
   },
@@ -258,6 +272,7 @@ document.getElementById('add-symptom').addEventListener('click', (event) => askN
     const group = categoryId ? categories.find(({ id }) => id === categoryId).symptoms : uncategorized;
     const existing = group.find(sameName(name));
     if (!existing) await save('symptoms', { name, categoryId });
+    openSection('symptoms');
     await (categoryId ? showCategory(categoryId) : showLog());
     toast(existing ? `${existing.name} is already there` : `${name} added`);
   },

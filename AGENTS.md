@@ -2,7 +2,7 @@
 
 A private symptom tracker that runs on iPhone as a Home Screen web app. It records symptoms alongside food, water, sleep and exercise, and shows graphs that help spot patterns.
 
-**Status:** the home page shows a daily affirmation (`js/welcome.js`). The menu opens Log Symptoms, Correlations, Journalling, Graphs and Data. Log Symptoms (`js/log.js`) works: the person adds every category and symptom themselves, and the app ships with none, on purpose. Neither needs the other: a symptom's category is optional. Data (`js/data.js`) has Backup, Import (from a backup) and Export (a spreadsheet). Correlations, Journalling and Graphs are placeholders. The data format is described in `js/db.js`.
+**Status:** the home page shows a daily affirmation (`js/welcome.js`). The menu opens Log Symptoms, Correlations, Journalling, Graphs and Data. Log Symptoms (`js/log.js`) works: it starts empty, on purpose, and the person adds every category and symptom. The Categories and Symptoms buttons open and close their lists, and Symptoms lists every symptom. Neither needs the other: a symptom's category is optional. Data (`js/data.js`) has Backup, Import (from a backup) and Export (a spreadsheet). Correlations, Journalling and Graphs are placeholders. The data format is described in `js/db.js`.
 
 ## Global rule: nothing personal or environment-specific in this repo
 
@@ -11,7 +11,7 @@ This repo is public. It must never contain anything about the user or the comput
 - **Keep out:** names, usernames, emails, health details, real entries or exports, device models, operating system versions, installed tools, local file paths, account details, and descriptions of the user or their preferences.
 - **Put it in `notes/` instead.** That folder is gitignored. Read `notes/context.md` at the start of every session if it exists, and record new facts of this kind there, not here.
 - `.claude/` is also gitignored, because it holds local settings.
-- Make sample data obviously made up, and never base it on something the user told you.
+- Keep sample data in `notes/` only, never in the app's code, and load it into the preview with Data > Import. Make it obviously made up, and never base it on something the user told you.
 - Before every commit, read the full staged diff and the commit message for anything on this list. Never use `git add -f` on an ignored file.
 - If something slips through, tell the user plainly. A new commit doesn't remove it from the history.
 
@@ -81,6 +81,7 @@ Entries exist only on the phone, in IndexedDB. There is no server copy, so losin
 - Keep input text at 16px or larger, or iOS zooms in. Keep contrast readable. The Prussian blue look is the same in light and dark mode.
 - Use Open Sans Light (weight 300, the only weight stored) for all text: menus, buttons, labels, headings and entries. The calligraphy font is only for the daily affirmation.
 - Capitalize the first letter of every word in titles ("Add A Symptom"). For names the person typed, use the `capitalize` class and store the name as typed. The daily affirmation keeps its own capitals.
+- No button shapes, bubbles, pills or circles. Everything tappable is plain text: actions are underlined, and list items are plain rows. Only typing spaces and fields have a box. Keep the tap area at least 44px high.
 - Graphs show patterns, not causes. The app doesn't diagnose or give medical advice.
 
 ## Before you push
