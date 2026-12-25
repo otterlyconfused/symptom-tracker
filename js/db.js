@@ -1,6 +1,6 @@
 // Everything the person records, kept only on this device in IndexedDB.
 //
-// entries:    { id, type: 'symptom', symptomId, name, category, rating (1-10), pain (true or false), note,
+// entries:    { id, type: 'symptom', symptomId, name, category, rating (1-10), pain (true or false),
 //               related: [{ symptomId, name }] (other symptoms the person linked to it; may be missing),
 //               date: 'YYYY-MM-DD', time: 'HH:MM', utcOffset (minutes), createdAt, updatedAt }
 // categories: { id, name, createdAt, updatedAt }

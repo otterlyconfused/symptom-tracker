@@ -181,7 +181,6 @@ async function showRecent() {
       can,
       entry.pain ? distraction : '',
       entry.related?.length ? `With ${entry.related.map(({ name }) => name).join(', ')}` : '',
-      entry.note,
     ].filter(Boolean);
     return el('li', { class: 'border-b border-line' }, el('button', {
       type: 'button',
@@ -230,14 +229,9 @@ for (const group of new Set(RATINGS.map((item) => item.group))) {
 }
 
 // For pain, each number also says what it takes to be distracted from it.
-// The choice is remembered for the symptom.
-const painToggle = document.getElementById('pain-toggle');
+// Whether a symptom is pain is chosen under Edit in the symptom list.
 const isPain = () => 'pain' in ratingList.dataset;
-function setPain(pain) {
-  ratingList.toggleAttribute('data-pain', pain);
-  painToggle.textContent = pain ? 'This isn’t pain' : 'This is pain';
-}
-painToggle.addEventListener('click', () => setPain(!isPain()));
+const setPain = (pain) => ratingList.toggleAttribute('data-pain', pain);
 
 // Correlate opens a list of the other symptoms. Any number can be checked, and they are saved with the entry.
 const related = document.getElementById('related');
@@ -282,7 +276,6 @@ function openEntry({ symptom, category, entry }) {
   form.reset();
   form.elements.date.value = entry?.date ?? dateValue(now);
   form.elements.time.value = entry?.time ?? timeValue(now);
-  form.elements.note.value = entry?.note ?? '';
   if (entry) form.elements.rating.value = String(entry.rating);
   document.getElementById('entry-category').textContent = (entry ? entry.category : category?.name) ?? '';
   document.getElementById('entry-name').textContent = entry?.name ?? symptom.name;
@@ -306,8 +299,7 @@ form.addEventListener('submit', async (event) => {
   if (button.disabled) return;
   button.disabled = true;
   const { symptom, category, entry, openedAt } = editing;
-  const { date, time, rating, note } = form.elements;
-  const pain = isPain();
+  const { date, time, rating } = form.elements;
   // A new entry gets the moment it is saved, unless another day or time was picked.
   if (!entry && date.value === dateValue(openedAt) && time.value === timeValue(openedAt)) {
     const now = new Date();
@@ -315,15 +307,11 @@ form.addEventListener('submit', async (event) => {
     time.value = timeValue(now);
   }
   try {
-    if (symptom && pain !== (symptom.pain ?? soundsLikePain(symptom.name))) {
-      await save('symptoms', { ...symptom, pain });
-    }
     await save('entries', {
       ...(entry ?? { type: 'symptom', symptomId: symptom.id, name: symptom.name, category: category?.name ?? null }),
       rating: Number(rating.value),
-      pain,
+      pain: isPain(),
       related: checkedRelated(),
-      note: note.value.trim(),
       date: date.value,
       time: time.value,
       utcOffset: entry && entry.date === date.value && entry.time === time.value

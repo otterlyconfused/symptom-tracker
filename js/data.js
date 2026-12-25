@@ -51,10 +51,10 @@ export function makeSpreadsheet(entries) {
     .map((entry) => {
       const { group, can, distraction } = findRating(entry.rating);
       return [entry.date, entry.time, entry.category, entry.name, entry.rating, group, can, entry.pain ? distraction : '',
-        (entry.related ?? []).map(({ name }) => name).join(', '), entry.note];
+        (entry.related ?? []).map(({ name }) => name).join(', ')];
     });
   // The mark at the start makes Excel read accents correctly.
-  return `\uFEFF${[['Date', 'Time', 'Category', 'Symptom', 'Rating (1-10)', 'Level', 'What I Could Do', 'Distraction From Pain', 'Correlated With', 'Note'], ...rows].map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`;
+  return `\uFEFF${[['Date', 'Time', 'Category', 'Symptom', 'Rating (1-10)', 'Level', 'What I Could Do', 'Distraction From Pain', 'Correlated With'], ...rows].map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`;
 }
 
 // Opens the share sheet, where the file can be saved or sent.
