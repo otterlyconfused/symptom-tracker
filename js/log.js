@@ -38,12 +38,12 @@ for (const button of document.querySelectorAll('[data-toggle]')) {
 }
 const openSection = (listId) => setSection(document.querySelector(`[data-toggle][aria-controls="${listId}"]`), true);
 
-const LINK = 'min-h-11 underline decoration-1 underline-offset-4 active:opacity-50';
+const LINK = 'min-h-11 text-muted underline decoration-1 underline-offset-4 active:opacity-50';
 
 // A symptom's name, with its options under it. Rename and Edit open in place.
 function symptomRow(symptom, category) {
-  const link = (text, action, extra = '') => el('button', {
-    type: 'button', class: `${LINK} ${extra}`, 'aria-label': `${text}: ${symptom.name}`, on: { click: action },
+  const link = (text, action) => el('button', {
+    type: 'button', class: LINK, 'aria-label': `${text}: ${symptom.name}`, on: { click: action },
   }, text);
   const row = el('div', { class: 'pt-2 pb-1' },
     el('p', { class: 'text-lg leading-snug wrap-anywhere' }, symptom.name),
@@ -51,7 +51,7 @@ function symptomRow(symptom, category) {
       link('Log Now', () => openEntry({ symptom, category })),
       link('Rename', () => togglePanel(row, 'rename', () => renamePanel(symptom, category))),
       link('Edit', () => togglePanel(row, 'edit', () => editPanel(symptom, category))),
-      link('Delete', () => deleteSymptom(symptom), 'text-danger')));
+      link('Delete', () => deleteSymptom(symptom))));
   return row;
 }
 
