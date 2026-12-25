@@ -23,9 +23,9 @@
     calc(env(safe-area-inset-left) + 1.25rem);
 }
 
-/* Wall paint finish: the soft bumps a roller leaves, lit from the top left.
+/* Wall paint finish: a fine, even speckle, lit from the top left.
    Its lighting-color must match --color-surface. Drawn in code, so it works offline. */
 @utility bg-paint {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='1000'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.2' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23002440' surfaceScale='.55' diffuseConstant='1.22'%3E%3CfeDistantLight azimuth='235' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='500' height='1000' filter='url(%23p)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='1000'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23002440' surfaceScale='.75' diffuseConstant='1.1'%3E%3CfeDistantLight azimuth='235' elevation='65'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='500' height='1000' filter='url(%23p)'/%3E%3C/svg%3E");
   background-size: 500px 1000px;
 }
