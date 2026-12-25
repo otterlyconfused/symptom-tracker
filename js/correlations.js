@@ -1,5 +1,6 @@
 import { getAll } from './db.js';
 import { el } from './dom.js';
+import { dateValue } from './when.js';
 
 // Two graphs of symptom pairs. The first counts the links the person made with Correlate
 // With. The second is found by the app, from which symptoms were logged on the same day.
@@ -8,6 +9,7 @@ import { el } from './dom.js';
 // The percentage means the same in both: of the days with either symptom, how many had
 // the pair linked, or had both.
 
+const PERIOD = 30; // days shown, counting today
 const MIN_DAYS = 3; // days together before the app says anything
 const MAX_CHANCE = 0.01; // how likely the overlap may be as plain coincidence
 const LONG_GAP = 7; // days without any entry, after which the app assumes logging had stopped
@@ -103,8 +105,15 @@ function drawGraph(id, pairs, unit, nothing) {
   }) : [el('li', { class: 'mt-3 text-base text-muted' }, nothing)]));
 }
 
+// Entries from the past month. It moves along with today's date.
+export function pastMonth(entries, today = new Date()) {
+  const first = dateValue(new Date(today.getFullYear(), today.getMonth(), today.getDate() - PERIOD + 1));
+  return entries.filter(({ date }) => date >= first);
+}
+
 export async function showCorrelations() {
-  const [entries, symptoms] = await Promise.all([getAll('entries'), getAll('symptoms')]);
+  const [allEntries, symptoms] = await Promise.all([getAll('entries'), getAll('symptoms')]);
+  const entries = pastMonth(allEntries);
   // A symptom deleted from the list still counts, under the name kept in its entries.
   const names = new Map(symptoms.map(({ id, name }) => [id, name]));
   const nameOf = (id, kept) => names.get(id) ?? kept;
