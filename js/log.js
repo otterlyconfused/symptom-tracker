@@ -42,15 +42,17 @@ const openSection = (listId) => setSection(document.querySelector(`[data-toggle]
 
 const LINK = 'min-h-11 shrink-0 text-muted underline decoration-1 underline-offset-4 active:opacity-50';
 
-// A symptom's name with Log Now beside it, and its other options underneath. Rename and Edit open in place.
+// A symptom's name, which opens the sheet for logging it, and its options underneath. Rename and Edit open in place.
 function symptomRow(symptom, category) {
   const link = (text, action) => el('button', {
     type: 'button', class: LINK, 'aria-label': `${text}: ${symptom.name}`, on: { click: action },
   }, text);
   const row = el('div', { class: 'pt-2 pb-1' },
-    el('div', { class: 'flex items-center gap-5 text-base' },
-      el('p', { class: 'min-w-0 text-lg leading-snug wrap-anywhere' }, symptom.name),
-      link('Log Now', () => openEntry({ symptom, category }))),
+    el('button', {
+      type: 'button',
+      class: 'block min-h-11 w-full text-left text-lg leading-snug wrap-anywhere active:opacity-50',
+      on: { click: () => openEntry({ symptom, category }) },
+    }, symptom.name),
     el('div', { class: 'flex gap-5 text-base' },
       link('Rename', () => togglePanel(row, 'rename', () => renamePanel(symptom, category))),
       link('Edit', () => togglePanel(row, 'edit', () => editPanel(symptom, category))),
