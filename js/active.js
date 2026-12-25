@@ -1,6 +1,5 @@
 import { getAll, save } from './db.js';
 import { el, toast } from './dom.js';
-import { ratingsOf } from './ratings.js';
 import { dateValue, isActive, minuteOf, monthDay, offsetAt, readWhen, setWhen, timeName, timeValue, typeOver } from './when.js';
 
 // The symptoms happening now, on the home page. Logging one makes it active. End asks when
@@ -73,7 +72,6 @@ function endPanel(entry) {
     const endUtcOffset = offsetAt(endDate, endTime);
     const end = minuteOf({ date: endDate, time: endTime, utcOffset: endUtcOffset });
     const problem = end < minuteOf(entry) ? 'That’s before it started. When did it end?'
-      : end < minuteOf(ratingsOf(entry).at(-1)) ? 'That’s before you changed the rating. When did it end?'
       : end > Date.now() / 60000 ? 'That hasn’t happened yet. When did it end?' : '';
     if (problem) {
       question.textContent = problem;
