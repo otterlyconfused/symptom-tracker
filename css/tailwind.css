@@ -12,7 +12,7 @@
 @theme {
   --color-surface: #001d34;
   --color-ink: #edf3f2;
-  /* Calligraphy for headings. */
+  /* Calligraphy, only for the daily affirmation. */
   --font-script: "Great Vibes", "Snell Roundhand", cursive;
 }
 

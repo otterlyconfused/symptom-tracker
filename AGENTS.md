@@ -44,7 +44,7 @@ Plain HTML and JavaScript modules, styled with Tailwind CSS v4. There is no pack
 - `scripts/build-css.sh`: builds the CSS. It downloads Tailwind into the gitignored `.tools/` folder the first time.
 - `sw.js`: offline support. Add every new app file to `APP_FILES`, or it may be missing offline.
 - `manifest.webmanifest`, `icons/`: Home Screen name and icon
-- `vendor/great-vibes/`: the calligraphy font for headings (`font-script`), with its license. The daily affirmation is an SVG in `index.html`, because its first letter has a hand-drawn swirl that only fits some letters (see `js/welcome.js`).
+- `vendor/great-vibes/`: the calligraphy font (`font-script`), used only for the daily affirmation, with its license. The affirmation is an SVG in `index.html`, because its first letter has a hand-drawn swirl that only fits some letters (see `js/welcome.js`).
 
 Rules:
 
@@ -78,6 +78,7 @@ Entries exist only on the phone, in IndexedDB. There is no server copy, so losin
 - Design for a phone held in one hand. Keep content clear of the screen cutout and home bar with `env(safe-area-inset-*)`.
 - Logging must be quick and easy when someone feels unwell: few taps, large targets (at least 44px), little typing.
 - Keep input text at 16px or larger, or iOS zooms in. Keep contrast readable. The Prussian blue look is the same in light and dark mode.
+- Use Open Sans for all text: menus, buttons, labels, headings and entries. The calligraphy font is only for the daily affirmation.
 - Graphs show patterns, not causes. The app doesn't diagnose or give medical advice.
 
 ## Before you push
