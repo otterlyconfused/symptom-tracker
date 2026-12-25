@@ -1,4 +1,5 @@
 import { showData } from './data.js';
+import './graphs.js';
 import { showLog } from './log.js';
 import { drawMessage, messageFor } from './welcome.js';
 
