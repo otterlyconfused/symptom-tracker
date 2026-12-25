@@ -2,7 +2,7 @@
 
 A private symptom tracker that runs on iPhone as a Home Screen web app. It records symptoms alongside food, water, sleep and exercise, and shows graphs that help spot patterns.
 
-**Status:** the dashboard shows a daily affirmation (`js/welcome.js`) and a menu button that doesn't open anything yet. No recording features or data format exist yet.
+**Status:** the home page shows a daily affirmation (`js/welcome.js`). The menu opens Log Symptoms, Correlations, Journalling, Graphs and Data. Log Symptoms (`js/log.js`) works: the person adds every category and symptom themselves, and the app ships with none, on purpose. Neither needs the other: a symptom's category is optional. Data (`js/data.js`) has Backup, Import (from a backup) and Export (a spreadsheet). Correlations, Journalling and Graphs are placeholders. The data format is described in `js/db.js`.
 
 ## Global rule: nothing personal or environment-specific in this repo
 
@@ -44,6 +44,7 @@ Plain HTML and JavaScript modules, styled with Tailwind CSS v4. There is no pack
 - `scripts/build-css.sh`: builds the CSS. It downloads Tailwind into the gitignored `.tools/` folder the first time.
 - `sw.js`: offline support. Add every new app file to `APP_FILES`, or it may be missing offline.
 - `manifest.webmanifest`, `icons/`: Home Screen name and icon
+- `vendor/open-sans/`: the font for all other text (`font-sans`, the default), with its license
 - `vendor/great-vibes/`: the calligraphy font (`font-script`), used only for the daily affirmation, with its license. The affirmation is an SVG in `index.html`, because its first letter has a hand-drawn swirl that only fits some letters (see `js/welcome.js`).
 
 Rules:
@@ -62,7 +63,7 @@ Entries exist only on the phone, in IndexedDB. There is no server copy, so losin
 - Nothing personal leaves the phone: no analytics, trackers or outside requests.
 - Once there are real entries, every IndexedDB schema change needs a version bump and a migration that keeps existing data. Never delete or recreate a store to fix a problem.
 - Call `navigator.storage.persist()` when storage is first used.
-- Build backup export and restore along with the first recording feature, before anyone relies on the app.
+- Every new kind of data must be included in Backup and Import (`STORES` in `js/db.js`, checks in `js/data.js`). Older backups must keep importing.
 - Deleting the Home Screen icon deletes the data, and Safari's data is separate from the Home Screen app's. Never suggest removing and re-adding the app without a backup first.
 - Don't change the live URL or rename the repo, because the data is tied to that address.
 - Store timestamps in a way that keeps the local date and time of the entry, so travel and clock changes don't move entries to another day.
@@ -78,7 +79,8 @@ Entries exist only on the phone, in IndexedDB. There is no server copy, so losin
 - Design for a phone held in one hand. Keep content clear of the screen cutout and home bar with `env(safe-area-inset-*)`.
 - Logging must be quick and easy when someone feels unwell: few taps, large targets (at least 44px), little typing.
 - Keep input text at 16px or larger, or iOS zooms in. Keep contrast readable. The Prussian blue look is the same in light and dark mode.
-- Use Open Sans for all text: menus, buttons, labels, headings and entries. The calligraphy font is only for the daily affirmation.
+- Use Open Sans Light (weight 300, the only weight stored) for all text: menus, buttons, labels, headings and entries. The calligraphy font is only for the daily affirmation.
+- Capitalize the first letter of every word in titles ("Add A Symptom"). For names the person typed, use the `capitalize` class and store the name as typed. The daily affirmation keeps its own capitals.
 - Graphs show patterns, not causes. The app doesn't diagnose or give medical advice.
 
 ## Before you push

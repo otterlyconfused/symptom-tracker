@@ -12,33 +12,171 @@
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="preload" href="vendor/great-vibes/great-vibes.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/open-sans/open-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
   <script type="module" src="js/app.js"></script>
 </head>
 <body class="bg-surface bg-paint text-ink">
   <main class="min-h-dvh p-safe">
-    <header class="-mt-3 flex justify-end">
-      <button type="button" aria-label="Menu" class="-mr-2 grid size-12 place-items-center active:opacity-50">
+    <header class="-mt-3 flex items-center">
+      <a id="back" href="#" aria-label="Back to welcome page" class="-ml-3 grid size-12 place-items-center active:opacity-50" hidden>
+        <svg class="size-8" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M19 7L10 16L19 25"/>
+        </svg>
+      </a>
+      <button id="menu-open" type="button" aria-label="Menu" class="-mr-2 ml-auto grid size-12 place-items-center active:opacity-50">
         <svg class="size-8" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
           <path d="M4 8H28M4 16H28M4 24H28"/>
         </svg>
       </button>
     </header>
-    <h1 class="mt-3">
-      <!-- js/welcome.js fills this in. The swirl replaces the tip of the first
-           letter's curl, which the mask hides. -->
-      <svg id="welcome" class="mx-auto w-full font-script" viewBox="0 -30 950 553" role="img" font-size="200" word-spacing="38" fill="currentColor">
-        <mask id="tip" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1200" height="700">
-          <path fill="#fff" d="M-100-100H1100V600H-100Z"/>
-          <path id="tip-box" class="curl" fill="#000"/>
-        </mask>
-        <g transform="translate(31)">
-          <text x="60" y="180" mask="url(#tip)"></text>
-          <path id="swirl" class="curl"/>
-          <text x="60" y="418"></text>
-        </g>
-      </svg>
-    </h1>
+
+    <section data-page="home" hidden>
+      <h1 class="mt-3">
+        <!-- js/welcome.js fills this in. The swirl replaces the tip of the first
+             letter's curl, which the mask hides. -->
+        <svg id="welcome" class="mx-auto w-full font-script" viewBox="0 -30 950 553" role="img" font-size="200" word-spacing="38" fill="currentColor">
+          <mask id="tip" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1200" height="700">
+            <path fill="#fff" d="M-100-100H1100V600H-100Z"/>
+            <path id="tip-box" class="curl" fill="#000"/>
+          </mask>
+          <g transform="translate(31)">
+            <text x="60" y="180" mask="url(#tip)"></text>
+            <path id="swirl" class="curl"/>
+            <text x="60" y="418"></text>
+          </g>
+        </svg>
+      </h1>
+    </section>
+
+    <section data-page="log" hidden>
+      <h1 class="mt-2 text-3xl">Log Symptoms</h1>
+      <p id="nothing-yet" class="mt-4 text-lg text-muted" hidden>Add the symptoms you want to track. Categories are optional, for grouping them.</p>
+      <div class="mt-3 flex gap-8">
+        <button id="add-category" type="button" class="min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50">Add A Category</button>
+        <button id="add-symptom" type="button" class="min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50">Add A Symptom</button>
+      </div>
+      <div id="uncategorized" class="mt-3 flex flex-wrap gap-2.5" hidden></div>
+      <ul id="categories" class="mt-4"></ul>
+      <div id="recent" class="mt-6" hidden>
+        <h2 class="text-xl">Recently Logged</h2>
+        <ul id="recent-list" class="mt-2"></ul>
+      </div>
+    </section>
+
+    <section data-page="correlations" hidden>
+      <h1 class="mt-2 text-3xl">Correlations</h1>
+      <p class="mt-4 text-lg text-muted">This page hasn’t been designed yet.</p>
+    </section>
+
+    <section data-page="journal" hidden>
+      <h1 class="mt-2 text-3xl">Journalling</h1>
+      <p class="mt-4 text-lg text-muted">This page hasn’t been designed yet.</p>
+    </section>
+
+    <section data-page="graphs" hidden>
+      <h1 class="mt-2 text-3xl">Graphs</h1>
+      <p class="mt-4 text-lg text-muted">This page hasn’t been designed yet.</p>
+    </section>
+
+    <section data-page="data" hidden>
+      <h1 class="mt-2 text-3xl">Data</h1>
+      <p id="entry-count" class="mt-4 text-lg"></p>
+      <ul>
+        <li class="border-b border-line py-6 last:border-0">
+          <h2 class="text-xl">Backup</h2>
+          <p class="mt-1 text-base text-muted">A full copy of everything, to keep somewhere safe such as iCloud Drive. Your entries are only on this phone, so do this now and then.</p>
+          <button id="backup-save" type="button" class="mt-4 min-h-14 w-full rounded-xl px-4 text-lg active:opacity-70 bg-ink text-surface">Save a backup</button>
+        </li>
+        <li class="border-b border-line py-6 last:border-0">
+          <h2 class="text-xl">Import</h2>
+          <p class="mt-1 text-base text-muted">Brings back what’s in a backup. It never deletes anything.</p>
+          <label class="mt-4 grid min-h-14 w-full rounded-xl px-4 text-lg active:opacity-70 place-items-center border border-line bg-panel has-focus-visible:outline-2">
+            Choose a backup
+            <input id="import-file" type="file" accept=".json,application/json" class="sr-only">
+          </label>
+        </li>
+        <li class="border-b border-line py-6 last:border-0">
+          <h2 class="text-xl">Export</h2>
+          <p class="mt-1 text-base text-muted">A list of your entries that opens in Numbers or Excel, to read, print or share.</p>
+          <button id="export-save" type="button" class="mt-4 min-h-14 w-full rounded-xl px-4 text-lg active:opacity-70 border border-line bg-panel">Export a spreadsheet</button>
+        </li>
+      </ul>
+    </section>
   </main>
+
+  <dialog id="menu" aria-label="Menu" class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-77 max-w-none translate-x-full border-l border-line bg-surface bg-paint text-ink shadow-2xl transition-all transition-discrete duration-300 backdrop:bg-black/70 open:translate-x-0 motion-reduce:transition-none starting:open:translate-x-full">
+    <div class="h-full overflow-y-auto p-safe">
+      <div class="-mt-3 flex justify-end">
+        <button type="button" aria-label="Close menu" class="-mr-2 grid size-12 place-items-center active:opacity-50">
+          <svg class="size-8" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M7 7L25 25M25 7L7 25"/>
+          </svg>
+        </button>
+      </div>
+      <nav class="mt-2 pl-2">
+        <ul>
+          <li class="border-b border-line last:border-0"><a href="#log" class="flex min-h-16 items-center text-xl active:opacity-50">Log Symptoms</a></li>
+          <li class="border-b border-line last:border-0"><a href="#correlations" class="flex min-h-16 items-center text-xl active:opacity-50">Correlations</a></li>
+          <li class="border-b border-line last:border-0"><a href="#journal" class="flex min-h-16 items-center text-xl active:opacity-50">Journalling</a></li>
+          <li class="border-b border-line last:border-0"><a href="#graphs" class="flex min-h-16 items-center text-xl active:opacity-50">Graphs</a></li>
+          <li class="border-b border-line last:border-0"><a href="#data" class="flex min-h-16 items-center text-xl active:opacity-50">Data</a></li>
+        </ul>
+      </nav>
+    </div>
+  </dialog>
+
+  <dialog id="entry-sheet" aria-labelledby="entry-name" class="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[88dvh] w-full max-w-none translate-y-full overflow-y-auto rounded-t-3xl border-t border-line bg-surface text-ink transition-all transition-discrete duration-300 backdrop:bg-black/70 open:translate-y-0 motion-reduce:transition-none starting:open:translate-y-full">
+    <form id="entry-form" class="px-5 pt-6 pb-safe">
+      <p id="entry-category" class="capitalize text-base text-muted"></p>
+      <h2 id="entry-name" class="capitalize text-2xl wrap-anywhere"></h2>
+      <fieldset class="mt-5">
+        <legend class="text-base">How bad is it?</legend>
+        <div class="mt-2 grid grid-cols-5 gap-2.5">
+          <label class="grid h-14 place-items-center rounded-xl border border-line bg-panel text-xl has-checked:border-ink has-checked:bg-ink has-checked:text-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
+            <input type="radio" name="severity" value="1" class="sr-only">1
+          </label>
+          <label class="grid h-14 place-items-center rounded-xl border border-line bg-panel text-xl has-checked:border-ink has-checked:bg-ink has-checked:text-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
+            <input type="radio" name="severity" value="2" class="sr-only">2
+          </label>
+          <label class="grid h-14 place-items-center rounded-xl border border-line bg-panel text-xl has-checked:border-ink has-checked:bg-ink has-checked:text-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
+            <input type="radio" name="severity" value="3" class="sr-only">3
+          </label>
+          <label class="grid h-14 place-items-center rounded-xl border border-line bg-panel text-xl has-checked:border-ink has-checked:bg-ink has-checked:text-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
+            <input type="radio" name="severity" value="4" class="sr-only">4
+          </label>
+          <label class="grid h-14 place-items-center rounded-xl border border-line bg-panel text-xl has-checked:border-ink has-checked:bg-ink has-checked:text-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
+            <input type="radio" name="severity" value="5" class="sr-only">5
+          </label>
+        </div>
+        <div class="mt-1.5 flex justify-between text-sm text-muted" aria-hidden="true"><span>Mild</span><span>Severe</span></div>
+      </fieldset>
+      <div class="mt-4 grid grid-cols-2 gap-3">
+        <label class="block text-base">Day <input type="date" name="date" required class="mt-1.5 h-12 w-full min-w-0 appearance-none rounded-xl border border-line bg-panel px-3 text-base"></label>
+        <label class="block text-base">Time <input type="time" name="time" required class="mt-1.5 h-12 w-full min-w-0 appearance-none rounded-xl border border-line bg-panel px-3 text-base"></label>
+      </div>
+      <label class="mt-4 block text-base">Note (optional) <textarea name="note" rows="2" class="mt-1.5 block w-full resize-none rounded-xl border border-line bg-panel p-3 text-base"></textarea></label>
+      <button id="entry-save" type="submit" class="mt-5 min-h-14 w-full rounded-xl bg-ink px-4 text-lg text-surface active:opacity-70 disabled:opacity-35">Save</button>
+      <button id="entry-cancel" type="button" class="mt-1 min-h-12 w-full text-lg active:opacity-50">Cancel</button>
+      <button id="entry-delete" type="button" class="min-h-12 w-full text-base text-danger active:opacity-50" hidden>Delete entry</button>
+      <button id="symptom-remove" type="button" class="min-h-12 w-full text-base text-muted active:opacity-50" hidden>Remove from my list</button>
+    </form>
+  </dialog>
+
+  <dialog id="name-dialog" aria-labelledby="name-title" class="fixed inset-x-0 top-[22dvh] bottom-auto mx-auto my-0 w-[calc(100%-2.5rem)] max-w-md rounded-3xl border border-line bg-surface text-ink backdrop:bg-black/70">
+    <form id="name-form" class="p-5">
+      <h2 id="name-title" class="text-xl wrap-anywhere"></h2>
+      <input name="name" required maxlength="40" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-labelledby="name-title" autofocus class="mt-4 h-12 w-full min-w-0 appearance-none rounded-xl border border-line bg-panel px-3 text-base placeholder:text-muted">
+      <label id="name-category" class="mt-4 block text-base" hidden>Category (optional)
+        <select name="category" class="mt-1.5 h-12 w-full min-w-0 appearance-none rounded-xl border border-line bg-panel px-3 text-base"></select>
+      </label>
+      <div class="mt-5 grid grid-cols-2 gap-3">
+        <button id="name-cancel" type="button" class="min-h-12 rounded-xl border border-line text-lg active:opacity-50">Cancel</button>
+        <button type="submit" class="min-h-12 rounded-xl bg-ink text-lg text-surface active:opacity-70">Add</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" class="pointer-events-none fixed inset-x-5 bottom-12 mx-auto w-fit max-w-full rounded-full bg-ink px-5 py-3 text-base text-surface opacity-0 transition-opacity duration-300 data-shown:opacity-100"></div>
 </body>
 </html>

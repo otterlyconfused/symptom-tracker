@@ -1,12 +1,53 @@
+import { showData } from './data.js';
+import { showLog } from './log.js';
 import { drawMessage, messageFor } from './welcome.js';
 
-function showWelcome() {
-  drawMessage(document.getElementById('welcome'), messageFor(new Date()));
+// Each page is a <section data-page> in index.html, opened by its #name.
+const PAGES = {
+  home: () => drawMessage(document.getElementById('welcome'), messageFor(new Date())),
+  log: showLog,
+  correlations: null,
+  journal: null,
+  graphs: null,
+  data: showData,
+};
+
+function currentPage() {
+  const name = location.hash.slice(1);
+  return Object.hasOwn(PAGES, name) ? name : 'home';
 }
-showWelcome();
+
+function showPage() {
+  const name = currentPage();
+  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+  for (const section of document.querySelectorAll('[data-page]')) section.hidden = section.dataset.page !== name;
+  document.getElementById('back').hidden = name === 'home';
+  scrollTo(0, 0);
+  refresh();
+}
+
+async function refresh() {
+  try {
+    await PAGES[currentPage()]?.();
+  } catch (error) {
+    console.error(error);
+    alert('Your entries couldn’t be opened. Close the app fully and open it again.');
+  }
+}
+
+addEventListener('hashchange', showPage);
+showPage();
+
 // The app can stay open overnight, so check the day again when it comes back.
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) showWelcome();
+  if (!document.hidden) refresh();
+});
+
+const menu = document.getElementById('menu');
+document.getElementById('menu-open').addEventListener('click', () => menu.showModal());
+menu.addEventListener('click', (event) => {
+  // The dialog itself is only hit when the tap lands outside the panel.
+  if (event.target === menu || event.target.closest('a, button')) menu.close();
 });
 
 if ('serviceWorker' in navigator) {
