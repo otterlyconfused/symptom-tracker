@@ -1,22 +1,27 @@
-import { swirlPath } from './swirl.js';
+import { LOOPS, swirlPath } from './swirl.js';
 
 // Daily affirmations, each split over two lines. The first letter has to be one
 // of the letters in CURLS, because the swirl grows out of its curl.
 export const MESSAGES = [
   ['You are', 'enough'],
-  ['You can do', 'hard things'],
-  ['Worthy', 'as you are'],
-  ['No storm', 'lasts forever'],
-  ['Make room', 'for joy'],
-  ['Value every', 'small step'],
-  ['Unfold', 'at your pace'],
+  ['Enjoy', 'the journey'],
+  ['You are', 'capable'],
+  ['Don’t forget', 'to breathe'],
+  ['You’ve', 'got this'],
+  ['Be kind', 'to yourself'],
+  ['Rest when', 'you need to'],
 ];
 
 // Where the swirl joins each letter: its offset from the swirl's own start, and
-// the thickness of the letter there. Measured from the font.
+// the thickness of the letter there. Measured from the font. "tip" is the left,
+// top and bottom of the box that hides the end of the letter's own curl.
 const CURLS = {
+  B: { x: -7.2, y: -27.6, width: 5.2, loops: LOOPS.short, tip: [130, 105, 121] },
+  D: { x: -3.5, y: -27.6, width: 4.9, loops: LOOPS.short, tip: [130, 105, 121] },
+  E: { x: 79.6, y: 149, width: 12, loops: LOOPS.wide, tip: [98, 70, 106.5], flip: true },
   M: { x: 2.8, y: 1, width: 6.4 },
   N: { x: 1.8, y: -1, width: 7.6 },
+  R: { x: -4.6, y: -27.6, width: 3.7, loops: LOOPS.short, tip: [130, 105, 121] },
   U: { x: 3.2, y: -11, width: 5.7 },
   V: { x: 7.2, y: -6, width: 8.8 },
   W: { x: 0.2, y: 0, width: 10.1 },
@@ -34,10 +39,11 @@ export function drawMessage(svg, [first, second]) {
   const [top, bottom] = svg.querySelectorAll('text');
   top.textContent = first;
   bottom.textContent = second;
-  const curl = CURLS[first[0]];
-  svg.querySelector('#swirl').setAttribute('d', swirlPath(curl.width));
+  const { x, y, width: curlWidth, loops = LOOPS.full, tip = [104, 78, 106.5], flip } = CURLS[first[0]];
+  svg.querySelector('#swirl').setAttribute('d', swirlPath(curlWidth, loops));
+  svg.querySelector('#tip-box').setAttribute('d', `M${tip[0]} ${tip[1]}H157V${tip[2]}H${tip[0]}Z`);
   for (const part of svg.querySelectorAll('.curl')) {
-    part.setAttribute('transform', `translate(${curl.x} ${curl.y})`);
+    part.setAttribute('transform', `translate(${x} ${y}) scale(1 ${flip ? -1 : 1})`);
   }
   const end = FIRST_LINE_START + Math.max(
     top.getComputedTextLength(),

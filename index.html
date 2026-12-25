@@ -20,15 +20,15 @@
     <h1 class="mt-6">
       <!-- js/welcome.js fills this in. The swirl replaces the tip of the first
            letter's curl, which the mask hides. -->
-      <svg id="welcome" class="mx-auto w-full font-script" viewBox="0 0 950 470" role="img" font-size="200" fill="currentColor">
+      <svg id="welcome" class="mx-auto w-full font-script" viewBox="0 -30 950 535" role="img" font-size="200" fill="currentColor">
         <mask id="tip" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1200" height="700">
           <path fill="#fff" d="M-100-100H1100V600H-100Z"/>
-          <path class="curl" fill="#000" d="M104 78H157V106.5H104Z"/>
+          <path id="tip-box" class="curl" fill="#000"/>
         </mask>
         <g>
           <text x="60" y="180" mask="url(#tip)"></text>
           <path id="swirl" class="curl"/>
-          <text y="365" text-anchor="end"></text>
+          <text y="400" text-anchor="end"></text>
         </g>
       </svg>
     </h1>
