@@ -8,6 +8,7 @@ const APP_FILES = [
   './',
   'manifest.webmanifest',
   'css/styles.css',
+  'js/active.js',
   'js/app.js',
   'js/correlations.js',
   'js/data.js',

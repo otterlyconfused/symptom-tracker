@@ -13,6 +13,10 @@ export function shortDate(value) {
   return new Date(`${value}T12:00`).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric', year: 'numeric' });
 }
 
+export function monthDay(value) {
+  return new Date(`${value}T12:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
 export function timeName(value) {
   return new Date(`2000-01-01T${value}`).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 }
@@ -52,4 +56,41 @@ export function readTime(text, before) {
     hour = (hour % 12) + (isAfternoon ? 12 : 0);
   }
   return `${pad(hour)}:${pad(minute)}`;
+}
+
+// Whether a symptom is still happening. Entries from before this was recorded don't say, and count as over.
+export const isActive = (entry) => entry.active === true;
+
+// Minutes between the local clock and worldwide time, at a local date and time.
+export const offsetAt = (date, time) => -new Date(`${date}T${time}`).getTimezoneOffset();
+
+// Minutes on one worldwide clock, so midnight, travel and clock changes don't matter.
+export const minuteOf = ({ date, time, utcOffset }) => Date.parse(`${date}T${time}Z`) / 60000 - (utcOffset ?? 0);
+
+// The date and time are typed over. What was understood is kept in data-value. Clearing one
+// puts back what was there, and one that can't be read turns red until it is fixed.
+export function setWhen(field, value) {
+  field.dataset.value = value;
+  field.value = field.name === 'date' ? shortDate(value) : timeName(value);
+  field.removeAttribute('aria-invalid');
+}
+
+export function readWhen(field) {
+  const before = field.dataset.value;
+  const shown = field.name === 'date' ? shortDate(before) : timeName(before);
+  const isSame = field.value === shown || !field.value.trim();
+  const value = isSame ? before : field.name === 'date' ? readDate(field.value) : readTime(field.value, before);
+  if (value) setWhen(field, value);
+  else field.setAttribute('aria-invalid', 'true');
+  return value;
+}
+
+export function typeOver(field) {
+  field.addEventListener('focus', () => field.select());
+  field.addEventListener('blur', () => readWhen(field));
+  field.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault(); // Done closes the keyboard, and doesn't save yet
+    field.blur();
+  });
 }

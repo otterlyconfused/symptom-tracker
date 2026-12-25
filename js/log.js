@@ -2,20 +2,21 @@ import { getAll, recentEntries, remove, save, updateSymptom } from './db.js';
 import { el, toast } from './dom.js';
 import { findRating, RATINGS } from './ratings.js';
 import { closeOnSwipeDown } from './swipe.js';
-import { dateValue, dayName, readDate, readTime, shortDate, timeName, timeValue } from './when.js';
+import { dateValue, dayName, isActive, minuteOf, monthDay, offsetAt, readWhen, setWhen, timeName, timeValue, typeOver } from './when.js';
 
 const RECENT_COUNT = 10;
 
 const openCategories = new Set(); // in the order they were opened
 let categories = [];
 let uncategorized = []; // symptoms without a category
-let allSymptoms = [];
+let activeEntries = new Map(); // by symptom
 
 const oldestFirst = (a, b) => a.createdAt.localeCompare(b.createdAt);
 
 export async function showLog() {
-  const [allCategories, symptoms] = await Promise.all([getAll('categories'), getAll('symptoms')]);
-  allSymptoms = symptoms.sort(oldestFirst);
+  const [allCategories, symptoms, entries] = await Promise.all([getAll('categories'), getAll('symptoms'), getAll('entries')]);
+  symptoms.sort(oldestFirst);
+  activeEntries = new Map(entries.filter(isActive).map((entry) => [entry.symptomId, entry]));
   categories = allCategories.sort(oldestFirst).map((category) => ({
     ...category,
     symptoms: symptoms.filter((symptom) => symptom.categoryId === category.id),
@@ -53,7 +54,8 @@ function symptomRow(symptom, category) {
       el('button', {
         type: 'button',
         class: 'min-h-12 min-w-0 flex-1 text-left text-lg leading-snug wrap-anywhere active:opacity-50',
-        on: { click: () => openEntry({ symptom, category }) },
+        // One that is already active opens as it was logged, so it isn't logged twice.
+        on: { click: () => openEntry({ symptom, category, entry: activeEntries.get(symptom.id) }) },
       }, symptom.name),
       el('div', { class: '-mr-1.5 flex shrink-0 text-sm' },
         link('Rename', () => togglePanel(row, 'rename', () => renamePanel(symptom, category))),
@@ -171,13 +173,20 @@ function categoryRow(category) {
 
 // Recently logged
 
+// When an entry ended, if that is known.
+function endName({ active, date, endDate, endTime }) {
+  if (active) return ' · Active';
+  if (!endDate) return '';
+  return ` to ${endDate === date ? '' : `${monthDay(endDate)}, `}${timeName(endTime)}`;
+}
+
 async function showRecent() {
   const entries = await recentEntries(RECENT_COUNT);
   document.getElementById('recent').hidden = entries.length === 0;
   document.getElementById('recent-list').replaceChildren(...entries.map((entry) => {
     const { group, can, distraction } = findRating(entry.rating);
     const details = [
-      `${dayName(entry.date)} · ${timeName(entry.time)}`,
+      `${dayName(entry.date)} · ${timeName(entry.time)}${endName(entry)}`,
       can,
       distraction,
     ];
@@ -234,7 +243,7 @@ function openEntry({ symptom, category, entry }) {
   setWhen(form.elements.date, entry?.date ?? dateValue(now));
   setWhen(form.elements.time, entry?.time ?? timeValue(now));
   if (entry) form.elements.rating.value = String(entry.rating);
-  document.getElementById('entry-category').textContent = (entry ? entry.category : category?.name) ?? '';
+  document.getElementById('entry-category').textContent = [entry ? entry.category : category?.name, entry?.active && 'Active'].filter(Boolean).join(' · ');
   document.getElementById('entry-name').textContent = entry?.name ?? symptom.name;
   document.getElementById('entry-delete').hidden = !entry;
   updateSaveButton();
@@ -242,33 +251,8 @@ function openEntry({ symptom, category, entry }) {
   setFolded(Boolean(entry));
 }
 
-// The date and time are typed over. What was understood is kept in data-value. Clearing one
-// puts back what was there, and one that can't be read turns red until it is fixed.
-function setWhen(field, value) {
-  field.dataset.value = value;
-  field.value = field.name === 'date' ? shortDate(value) : timeName(value);
-  field.removeAttribute('aria-invalid');
-}
-
-function readWhen(field) {
-  const before = field.dataset.value;
-  const shown = field.name === 'date' ? shortDate(before) : timeName(before);
-  const isSame = field.value === shown || !field.value.trim();
-  const value = isSame ? before : field.name === 'date' ? readDate(field.value) : readTime(field.value, before);
-  if (value) setWhen(field, value);
-  else field.setAttribute('aria-invalid', 'true');
-  return value;
-}
-
-for (const field of [form.elements.date, form.elements.time]) {
-  field.addEventListener('focus', () => field.select());
-  field.addEventListener('blur', () => readWhen(field));
-  field.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter') return;
-    event.preventDefault(); // Done closes the keyboard, and doesn't save yet
-    field.blur();
-  });
-}
+typeOver(form.elements.date);
+typeOver(form.elements.time);
 
 function updateSaveButton() {
   document.getElementById('entry-save').disabled = !form.elements.rating.value;
@@ -287,8 +271,14 @@ form.addEventListener('submit', async (event) => {
     form.elements[date ? 'time' : 'date'].focus();
     return;
   }
-  button.disabled = true;
   const { symptom, category, entry, openedAt } = editing;
+  const utcOffset = entry && entry.date === date && entry.time === time ? entry.utcOffset : offsetAt(date, time);
+  // It can't start after it ended.
+  if (entry?.endDate && minuteOf({ date, time, utcOffset }) > minuteOf({ date: entry.endDate, time: entry.endTime, utcOffset: entry.endUtcOffset })) {
+    form.elements.time.setAttribute('aria-invalid', 'true');
+    return;
+  }
+  button.disabled = true;
   // A new entry gets the moment it is saved, unless another day or time was typed.
   if (!entry && date === dateValue(openedAt) && time === timeValue(openedAt)) {
     const now = new Date();
@@ -297,13 +287,11 @@ form.addEventListener('submit', async (event) => {
   }
   try {
     await save('entries', {
-      ...(entry ?? { type: 'symptom', symptomId: symptom.id, name: symptom.name, category: category?.name ?? null }),
+      ...(entry ?? { type: 'symptom', active: true, symptomId: symptom.id, name: symptom.name, category: category?.name ?? null }),
       rating: Number(rating.value),
       date,
       time,
-      utcOffset: entry && entry.date === date && entry.time === time
-        ? entry.utcOffset
-        : -new Date(`${date}T${time}`).getTimezoneOffset(),
+      utcOffset: entry ? utcOffset : offsetAt(date, time),
     });
     sheet.close();
     toast(entry ? 'Changes saved' : `${symptom.name} saved`);
@@ -323,7 +311,7 @@ document.getElementById('entry-delete').addEventListener('click', async () => {
     await remove('entries', editing.entry.id);
     sheet.close();
     toast('Entry deleted');
-    await showRecent();
+    await showLog();
   } catch (error) {
     failed(error);
   }

@@ -28,7 +28,11 @@ export function readBackup(text) {
   const isRecord = (record) => record && isText(record.id) && isText(record.name) && isText(record.createdAt) && isText(record.updatedAt);
   const checks = {
     entries: (record) => /^\d{4}-\d\d-\d\d$/.test(record.date) && /^\d\d:\d\d$/.test(record.time)
-      && isTextOrNull(record.category) && findRating(record.rating),
+      && isTextOrNull(record.category) && findRating(record.rating)
+      // Backups made before active symptoms existed don't have these.
+      && [undefined, true, false].includes(record.active)
+      && (record.endDate === undefined ? record.endTime === undefined
+        : /^\d{4}-\d\d-\d\d$/.test(record.endDate) && /^\d\d:\d\d$/.test(record.endTime)),
     categories: () => true,
     symptoms: (record) => isTextOrNull(record.categoryId),
   };
@@ -47,10 +51,10 @@ export function makeSpreadsheet(entries) {
     .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
     .map((entry) => {
       const { group, can, distraction } = findRating(entry.rating);
-      return [entry.date, entry.time, entry.category, entry.name, entry.rating, group, can, distraction];
+      return [entry.date, entry.time, entry.active ? 'Active' : entry.endDate, entry.endTime, entry.category, entry.name, entry.rating, group, can, distraction];
     });
   // The mark at the start makes Excel read accents correctly.
-  return `\uFEFF${[['Date', 'Time', 'Category', 'Symptom', 'Rating (1-10)', 'Level', 'What I Could Do', 'How Distracting'], ...rows].map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`;
+  return `\uFEFF${[['Date', 'Time', 'End Date', 'End Time', 'Category', 'Symptom', 'Rating (1-10)', 'Level', 'What I Could Do', 'How Distracting'], ...rows].map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`;
 }
 
 // Opens the share sheet, where the file can be saved or sent.

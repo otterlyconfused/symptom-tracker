@@ -1,6 +1,6 @@
 import { getAll } from './db.js';
 import { el } from './dom.js';
-import { dateValue } from './when.js';
+import { dateValue, minuteOf } from './when.js';
 
 // Groups of two or more symptoms that keep happening within two hours of each other.
 // It shows what happens together, never what causes what.
@@ -9,9 +9,6 @@ const PERIOD = 30; // days shown, counting today
 const WINDOW = 120; // minutes from the first symptom in a group to the last
 const MIN_TIMES = 3; // times together before the app says anything
 const MIN_SHARE = 0.5; // how much of the time each symptom must come with the whole group
-
-// Minutes on one worldwide clock, so midnight, travel and clock changes don't matter.
-const minuteOf = ({ date, time, utcOffset }) => Date.parse(`${date}T${time}Z`) / 60000 - (utcOffset ?? 0);
 
 // How often all of these symptoms happened within the window. Each list holds one symptom's
 // times, in order. Logging a symptom again within the window counts as the same time.

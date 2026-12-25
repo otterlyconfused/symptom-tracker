@@ -1,3 +1,4 @@
+import { showActive } from './active.js';
 import { showCorrelations } from './correlations.js';
 import { showData } from './data.js';
 import { showLog } from './log.js';
@@ -6,7 +7,10 @@ import { drawMessage, messageFor } from './welcome.js';
 
 // Each page is a <section data-page> in index.html, opened by its #name.
 const PAGES = {
-  home: () => drawMessage(document.getElementById('welcome'), messageFor(new Date())),
+  home: () => {
+    drawMessage(document.getElementById('welcome'), messageFor(new Date()));
+    return showActive();
+  },
   log: showLog,
   correlations: showCorrelations,
   journal: null,
