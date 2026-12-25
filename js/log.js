@@ -50,6 +50,7 @@ function symptomRow(symptom, category) {
       el('p', { class: 'min-w-0 text-lg leading-snug wrap-anywhere' }, symptom.name),
       link('Log Now', () => openEntry({ symptom, category }))),
     el('div', { class: 'flex gap-5 text-base' },
+      link('Correlate', () => { location.hash = 'correlations'; }),
       link('Rename', () => togglePanel(row, 'rename', () => renamePanel(symptom, category))),
       link('Edit', () => togglePanel(row, 'edit', () => editPanel(symptom, category))),
       link('Delete', () => deleteSymptom(symptom))));
