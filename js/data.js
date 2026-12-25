@@ -1,6 +1,6 @@
 import { getAll, merge, STORES } from './db.js';
 import { toast } from './dom.js';
-import { impactName } from './impact.js';
+import { DIFFICULTY, DISTRACTION, ratingName } from './ratings.js';
 
 const FORMAT = 1;
 
@@ -25,10 +25,11 @@ export function readBackup(text) {
   if (data?.app !== 'symptom-tracker' || !(data.format >= 1 && data.format <= FORMAT)) throw new Error('Not a backup');
   const isText = (value) => typeof value === 'string' && value !== '';
   const isTextOrNull = (value) => value === null || isText(value);
+  const isLevel = (value) => Number.isInteger(value) && value >= 1 && value <= 5;
   const isRecord = (record) => record && isText(record.id) && isText(record.name) && isText(record.createdAt) && isText(record.updatedAt);
   const checks = {
     entries: (record) => /^\d{4}-\d\d-\d\d$/.test(record.date) && /^\d\d:\d\d$/.test(record.time)
-      && isTextOrNull(record.category) && Number.isInteger(record.impact) && record.impact >= 1 && record.impact <= 5,
+      && isTextOrNull(record.category) && isLevel(record.difficulty) && (record.distraction === null || isLevel(record.distraction)),
     categories: () => true,
     symptoms: (record) => isTextOrNull(record.categoryId),
   };
@@ -45,9 +46,9 @@ export function makeSpreadsheet(entries) {
   const cell = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
   const rows = [...entries]
     .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
-    .map((entry) => [entry.date, entry.time, entry.category, entry.name, impactName(entry.impact), entry.note]);
+    .map((entry) => [entry.date, entry.time, entry.category, entry.name, ratingName(DIFFICULTY, entry.difficulty), ratingName(DISTRACTION, entry.distraction), entry.note]);
   // The mark at the start makes Excel read accents correctly.
-  return `\uFEFF${[['Date', 'Time', 'Category', 'Symptom', 'Effect On Normal Day', 'Note'], ...rows].map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`;
+  return `\uFEFF${[['Date', 'Time', 'Category', 'Symptom', 'Difficulty Of Normal Activities', 'What It Took To Be Distracted From Pain', 'Note'], ...rows].map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`;
 }
 
 // Opens the share sheet, where the file can be saved or sent.

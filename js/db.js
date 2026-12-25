@@ -1,10 +1,11 @@
 // Everything the person records, kept only on this device in IndexedDB.
 //
-// entries:    { id, type: 'symptom', symptomId, name, category, impact (1-5, see impact.js), note,
+// entries:    { id, type: 'symptom', symptomId, name, category, difficulty (1-5), distraction (1-5, null if not pain), note,
 //               date: 'YYYY-MM-DD', time: 'HH:MM', utcOffset (minutes), createdAt, updatedAt }
 // categories: { id, name, createdAt, updatedAt }
-// symptoms:   { id, name, categoryId, createdAt, updatedAt }
+// symptoms:   { id, name, categoryId, pain (true, false, or missing until chosen), createdAt, updatedAt }
 //
+// The levels are explained in ratings.js.
 // category and categoryId are null for a symptom without a category.
 // The app comes with no categories or symptoms. The person adds them all.
 // date and time are the local clock at the entry, so travel never moves an entry
