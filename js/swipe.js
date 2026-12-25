@@ -1,6 +1,7 @@
-// Lets a sheet at the bottom of the screen be swiped down to close it. The sheet follows
-// the finger. If it is scrolled down, a swipe still closes it, and a slow drag scrolls
-// back up, so the top can be reached again.
+// Lets a sheet at the bottom of the screen be swiped down to close it. The swipe has to
+// start at the top of the sheet, where its title is, and the sheet follows the finger.
+// Anywhere else, swiping only scrolls.
+const TOP = 88; // pixels
 const FAR = 110; // pixels
 const FAST = 0.6; // pixels per millisecond
 
@@ -19,8 +20,9 @@ export function closeOnSwipeDown(sheet) {
     start = undefined;
     if (event.touches.length > 1) return;
     const [{ clientX, clientY }] = event.touches;
+    if (clientY - sheet.getBoundingClientRect().top > TOP) return;
     distance = 0;
-    start = { x: clientX, y: clientY, at: event.timeStamp, dragging: false, scrolled: sheet.scrollTop > 0 };
+    start = { x: clientX, y: clientY, at: event.timeStamp, dragging: false };
   }, { passive: true });
 
   sheet.addEventListener('touchmove', (event) => {
@@ -36,8 +38,7 @@ export function closeOnSwipeDown(sheet) {
       start.dragging = true;
     }
     distance = Math.max(0, down);
-    if (start.scrolled) return; // let it scroll
-    if (event.cancelable) event.preventDefault(); // stops the page from bouncing along
+    if (event.cancelable) event.preventDefault(); // moves the sheet instead of scrolling it
     sheet.style.transition = 'none';
     sheet.style.translate = `0 ${distance}px`;
   }, { passive: false });
@@ -45,7 +46,7 @@ export function closeOnSwipeDown(sheet) {
   sheet.addEventListener('touchend', (event) => {
     if (!start?.dragging) return;
     const speed = distance / Math.max(1, event.timeStamp - start.at);
-    const isClosing = (distance > FAR && !start.scrolled) || (distance > 40 && speed > FAST);
+    const isClosing = distance > FAR || (distance > 40 && speed > FAST);
     settle();
     if (isClosing) sheet.close();
   });
