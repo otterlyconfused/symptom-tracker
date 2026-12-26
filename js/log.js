@@ -29,7 +29,8 @@ export async function showLog() {
   document.getElementById('nothing-yet').hidden = symptoms.length > 0;
 }
 
-// The Categories and Symptoms buttons open and close the lists under them.
+// The Categories and Symptoms buttons open and close the lists under them. Both start closed
+// every time the page is opened.
 function setSection(button, isOpen) {
   button.setAttribute('aria-expanded', String(isOpen));
   document.getElementById(button.getAttribute('aria-controls')).hidden = !isOpen;
@@ -37,6 +38,9 @@ function setSection(button, isOpen) {
 for (const button of document.querySelectorAll('[data-toggle]')) {
   button.addEventListener('click', () => setSection(button, button.getAttribute('aria-expanded') !== 'true'));
 }
+addEventListener('hashchange', () => {
+  for (const button of document.querySelectorAll('[data-toggle]')) setSection(button, false);
+});
 const openSection = (listId) => setSection(document.querySelector(`[data-toggle][aria-controls="${listId}"]`), true);
 
 const LINK = 'min-h-12 px-1.5 text-muted underline decoration-1 underline-offset-4 active:opacity-50';
