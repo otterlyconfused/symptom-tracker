@@ -13,6 +13,7 @@ const FONTS = {
 const THICKNESSES = { Light: '300', Medium: '500', Bold: '700' };
 
 // The texture shows more on lighter colors, so each one's strength is measured to look like Blue's.
+// Lavender's looked too faint that way, so it is stronger, matched to Blue by eye.
 const BACKGROUNDS = {
   Blue: { color: '#003158', texture: 0.5 },
   'Dusty Blue': { color: '#3d6b88', texture: 0.27, also: ['Black', 'Navy Blue'] },
@@ -24,7 +25,7 @@ const BACKGROUNDS = {
   'Dusty Coral': { color: '#b76e65', texture: 0.22, also: ['Black', 'Navy Blue', 'White'] },
   'Deep Coral': { color: '#ae3f3f', texture: 0.27, also: ['Black', 'Navy Blue'] },
   Mulberry: { color: '#874a68', texture: 0.29 },
-  Lavender: { color: '#a3a2c8', texture: 0.18 },
+  Lavender: { color: '#a3a2c8', texture: 0.26 },
   Taupe: { color: '#b5a397', texture: 0.18 },
   Raspberry: { color: '#5c0a30', texture: 0.49 },
   Plum: { color: '#3f123c', texture: 0.62 },
