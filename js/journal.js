@@ -35,6 +35,13 @@ export async function showJournal() {
   document.getElementById('notes').replaceChildren(...notes.map((note) => noteRow(note, notice(note, symptoms))));
 }
 
+// Closing the keyboard lets iOS put in a correction it was still offering for the last word.
+async function finishTyping(field) {
+  field.blur();
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  return field.value.trim();
+}
+
 const postedOn = ({ date, time }) => `Posted ${longDate(date)} ${timeName(time)}`;
 
 function noteRow(note, noticed) {
@@ -64,17 +71,16 @@ async function leaveOut(note, key, name) {
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const written = text.value.trim();
-  if (!written || saveButton.disabled) return;
+  if (!text.value.trim() || saveButton.disabled) return;
+  saveButton.disabled = true;
+  const written = await finishTyping(text);
   const now = new Date();
   const date = dateValue(now);
   const time = timeValue(now);
-  saveButton.disabled = true;
   try {
     await save('notes', { text: written, date, time, utcOffset: offsetAt(date, time), ignored: [] });
     text.value = '';
     keepDraft();
-    text.blur();
     await showJournal();
   } catch (error) {
     failed(error);
@@ -85,7 +91,7 @@ form.addEventListener('submit', async (event) => {
 
 function openNote(note) {
   const field = el('textarea', {
-    'aria-label': 'Note', class: 'mt-3 block min-h-44 w-full flex-1 resize-none bg-transparent text-lg leading-relaxed outline-none',
+    'aria-label': 'Note', autocorrect: 'on', autocapitalize: 'sentences', spellcheck: 'true', class: 'mt-3 block min-h-44 w-full flex-1 resize-none bg-transparent text-lg leading-relaxed outline-none',
   });
   field.value = note.text;
   const saveChanges = el('button', { type: 'submit', class: LINK }, 'Save');
@@ -105,7 +111,7 @@ function openNote(note) {
   };
   const submit = (event) => {
     event.preventDefault();
-    if (!saveChanges.disabled) finish(() => save('notes', { ...note, text: field.value.trim() }), 'Changes saved');
+    if (!saveChanges.disabled) finish(async () => save('notes', { ...note, text: await finishTyping(field) || note.text }), 'Changes saved');
   };
   const erase = () => {
     if (confirm('Delete this note?')) finish(() => remove('notes', note.id), 'Note deleted');

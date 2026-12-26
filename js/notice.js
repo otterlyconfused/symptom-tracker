@@ -151,7 +151,7 @@ function meaningOf(name) {
 }
 
 const NEGATORS = /(?:^|[^\p{L}'])(?:no|not|without|never|zero|avoided|\p{L}+n't|cannot)(?![\p{L}'])/u;
-const CLAUSE = /[.,;:!?\n]|(?<!\p{L})(?:but|and|then|because|although|though|except|until|after|before|from|due|since|which|when|while)(?!\p{L})/u;
+const CLAUSE = /[.,;:!?\n\u2013\u2014\u2026]|(?<!\p{L})(?:but|and|then|because|although|though|except|until|after|before|from|due|since|which|when|while)(?!\p{L})/u;
 // These sound like a denial, but aren't: "never been so tired", "couldn't shake the headache".
 const NOT_DENIALS = /never (?:felt|been|had) (?:so|this|such|more|worse)|n't (?:stop|shake|get rid of|get over|handle|stand|take)|not only|no (?:relief|break|escape|end)/gu;
 

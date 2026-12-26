@@ -61,7 +61,7 @@
         <button id="add-symptom" type="button" aria-expanded="false" aria-controls="name-form" class="min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50">Add A Symptom</button>
       </div>
       <form id="name-form" class="mt-2 rounded-2xl border border-line bg-panel focus-within:border-muted" hidden>
-        <input name="name" required maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="done" class="block h-16 w-full bg-transparent px-4 text-lg outline-none placeholder:text-muted">
+        <input name="name" required maxlength="40" autocomplete="off" autocorrect="on" autocapitalize="words" spellcheck="true" enterkeyhint="done" class="block h-16 w-full bg-transparent px-4 text-lg outline-none placeholder:text-muted">
         <div class="flex items-center justify-between gap-3 pl-4">
           <select name="category" aria-label="Category (optional)" class="h-12 min-w-0 appearance-none truncate bg-transparent text-base text-muted underline underline-offset-4"></select>
           <button type="submit" class="ml-auto min-h-12 shrink-0 px-4 text-lg active:opacity-50">Save +</button>
@@ -96,7 +96,7 @@
       <h1 class="sr-only">Journalling</h1>
       <form id="note-form" class="mt-2">
         <!-- Typed straight onto the page. The faded words go away as soon as it is tapped. -->
-        <textarea name="text" aria-label="Write An Entry" placeholder="Write An Entry" class="block field-sizing-content min-h-32 w-full resize-none bg-transparent text-lg leading-relaxed outline-none placeholder:text-muted focus:placeholder:text-transparent"></textarea>
+        <textarea name="text" autocorrect="on" autocapitalize="sentences" spellcheck="true" aria-label="Write An Entry" placeholder="Write An Entry" class="block field-sizing-content min-h-32 w-full resize-none bg-transparent text-lg leading-relaxed outline-none placeholder:text-muted focus:placeholder:text-transparent"></textarea>
         <button type="submit" class="mt-1 min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50 disabled:opacity-35" hidden>Save</button>
       </form>
       <ul id="notes" class="mt-4"></ul>

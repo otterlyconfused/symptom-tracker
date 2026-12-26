@@ -84,7 +84,7 @@ const saveLink = () => el('button', { type: 'submit', class: 'ml-auto min-h-12 s
 function renamePanel(symptom, category) {
   const input = el('input', {
     name: 'name', required: true, maxlength: 40, value: symptom.name, 'aria-label': 'Symptom name',
-    autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'done',
+    autocomplete: 'off', autocorrect: 'on', autocapitalize: 'words', spellcheck: 'true', enterkeyhint: 'done',
     class: 'block h-14 w-full bg-transparent px-4 text-lg outline-none',
   });
   return el('form', {

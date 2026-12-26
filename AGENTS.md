@@ -79,6 +79,7 @@ Entries exist only on the phone, in IndexedDB. There is no server copy, so losin
 - Keep the whole app as simple and clean as possible. Show only what is needed at that moment, with few words, few options and no pop-ups on top of pop-ups. Before adding anything, look for something to leave out.
 - Design for a phone held in one hand. Keep content clear of the screen cutout and home bar with `env(safe-area-inset-*)`.
 - Logging must be quick and easy when someone feels unwell: few taps, large targets (at least 44px), little typing.
+- Allow the phone's autocorrect, spell check and capitals wherever words are typed. Only dates and times turn autocorrect off.
 - Keep input text at 16px or larger, or iOS zooms in. Keep contrast readable. The Prussian blue look is the same in light and dark mode.
 - Use Open Sans Light (weight 300, the only weight stored) for all text: menus, buttons, labels, headings and entries. The calligraphy font is only for the daily affirmation.
 - Capitalize the first letter of every word in titles ("Add A Symptom"). For names the person typed, use the `capitalize` class and store the name as typed. The daily affirmation keeps its own capitals.
