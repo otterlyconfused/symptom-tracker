@@ -9,10 +9,10 @@ import { drawMessage, messageFor } from './welcome.js';
 
 // Each page is a <section data-page> in index.html, opened by its #name.
 const PAGES = {
-  home: () => {
-    drawMessage(document.getElementById('welcome'), messageFor(new Date()));
-    return showActive();
-  },
+  home: () => Promise.all([
+    drawMessage(document.getElementById('welcome'), messageFor(new Date())),
+    showActive(),
+  ]),
   log: showLog,
   history: showHistory,
   correlations: showCorrelations,

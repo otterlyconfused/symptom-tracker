@@ -1,16 +1,15 @@
 import { LOOPS, swirlPath } from './swirl.js';
 
-// Daily affirmations, each split over two lines. A line has room for about 12
-// characters ("Don’t forget" only just fits). The first letter has to be one
-// of the letters in CURLS, because the swirl grows out of its curl.
+// Daily affirmations. Each fits on one line, so a longer one is drawn smaller. The first
+// letter has to be one of the letters in CURLS, because the swirl grows out of its curl.
 export const MESSAGES = [
-  ['You are', 'enough'],
-  ['Enjoy', 'the journey'],
-  ['You are', 'capable'],
-  ['Don’t forget', 'to breathe'],
-  ['You’ve', 'got this'],
-  ['Believe', 'in yourself'],
-  ['All seasons', 'change'],
+  'You are enough',
+  'Enjoy the journey',
+  'You are capable',
+  'Don’t forget to breathe',
+  'You’ve got this',
+  'Believe in yourself',
+  'All seasons change',
 ];
 
 // Where the swirl joins each letter: its offset from the swirl's own start, and
@@ -30,18 +29,26 @@ const CURLS = {
   Y: { x: 8.3, y: -10, width: 7.5 },
 };
 
-// Draws a message into the welcome SVG, which sets the position and spacing.
-export function drawMessage(svg, [first, second]) {
-  const [top, bottom] = svg.querySelectorAll('text');
-  top.textContent = first;
-  bottom.textContent = second;
-  const { x, y, width: curlWidth, loops = LOOPS.full, tip = [104, 78, 106.5], mirror = '1 1' } = CURLS[first[0]];
+const MIN_WIDTH = 1200; // keeps the short ones from being drawn much larger than the rest
+const END_SPACE = 45; // room for the last letter's stroke, which reaches past its own width
+
+// Draws a message into the welcome SVG, which sets the position and spacing, and fits the
+// drawing to the length of the line.
+export async function drawMessage(svg, message) {
+  const line = svg.querySelector('text');
+  line.textContent = message;
+  const { x, y, width: curlWidth, loops = LOOPS.full, tip = [104, 78, 106.5], mirror = '1 1' } = CURLS[message[0]];
   svg.querySelector('#swirl').setAttribute('d', swirlPath(curlWidth, loops));
   svg.querySelector('#tip-box').setAttribute('d', `M${tip[0]} ${tip[1]}H157V${tip[2]}H${tip[0]}Z`);
   for (const part of svg.querySelectorAll('.curl')) {
     part.setAttribute('transform', `translate(${x} ${y}) scale(${mirror})`);
   }
-  svg.setAttribute('aria-label', `${first} ${second}`);
+  svg.setAttribute('aria-label', message);
+  // The line can only be measured in its own font.
+  await document.fonts.load('200px "Great Vibes"', message).catch(() => {});
+  const { x: left, y: top, height } = svg.viewBox.baseVal;
+  const width = Math.max(MIN_WIDTH, 91 + line.getComputedTextLength() + END_SPACE);
+  svg.setAttribute('viewBox', `${left} ${top} ${Math.ceil(width)} ${height}`);
 }
 
 // Every week uses all the messages once, in an order that looks random but is
