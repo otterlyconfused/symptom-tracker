@@ -9,13 +9,13 @@ let categories = [];
 let uncategorized = []; // symptoms without a category
 let activeEntries = new Map(); // by symptom
 
-const oldestFirst = (a, b) => a.createdAt.localeCompare(b.createdAt);
+const newestFirst = (a, b) => b.createdAt.localeCompare(a.createdAt);
 
 export async function showLog() {
   const [allCategories, symptoms, entries] = await Promise.all([getAll('categories'), getAll('symptoms'), getAll('entries')]);
-  symptoms.sort(oldestFirst);
+  symptoms.sort(newestFirst);
   activeEntries = new Map(entries.filter(isActive).map((entry) => [entry.symptomId, entry]));
-  categories = allCategories.sort(oldestFirst).map((category) => ({
+  categories = allCategories.sort(newestFirst).map((category) => ({
     ...category,
     symptoms: symptoms.filter((symptom) => symptom.categoryId === category.id),
   }));
