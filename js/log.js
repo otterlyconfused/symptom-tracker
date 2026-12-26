@@ -43,6 +43,19 @@ addEventListener('hashchange', () => {
 });
 const openSection = (listId) => setSection(document.querySelector(`[data-toggle][aria-controls="${listId}"]`), true);
 
+// Opens the list something was added to, brings it into view above the keyboard, and lights it
+// up for a moment.
+function showPlace(listId, id) {
+  openSection(listId);
+  const row = document.querySelector(`#${listId} [data-id="${CSS.escape(id)}"]`);
+  const { top, bottom } = row.firstElementChild.getBoundingClientRect();
+  const view = window.visualViewport;
+  const end = view.offsetTop + view.height - 24;
+  if (bottom > end) scrollBy({ top: bottom - end, behavior: 'smooth' });
+  else if (top < 0) scrollBy({ top: top - 24, behavior: 'smooth' });
+  row.firstElementChild.animate([{ backgroundColor: 'var(--color-line)' }, { backgroundColor: 'transparent' }], { duration: 2000, easing: 'ease-in' });
+}
+
 const LINK = 'min-h-12 px-1.5 text-muted underline decoration-1 underline-offset-4 active:opacity-50';
 
 // A symptom's name, which opens the sheet for logging it, and its options at the right. Rename and Edit open in place.
@@ -50,11 +63,11 @@ function symptomRow(symptom, category) {
   const link = (text, action) => el('button', {
     type: 'button', class: LINK, 'aria-label': `${text}: ${symptom.name}`, on: { click: action },
   }, text);
-  const row = el('div', {},
+  const row = el('div', { 'data-id': symptom.id },
     el('div', { class: 'flex items-center gap-2' },
       el('button', {
         type: 'button',
-        class: 'min-h-12 min-w-0 flex-1 text-left text-lg leading-snug wrap-anywhere active:opacity-50',
+        class: 'min-h-12 min-w-0 flex-1 text-left text-lg leading-snug capitalize wrap-anywhere active:opacity-50',
         // One that is already active gets a new rating, so it isn't logged twice.
         on: { click: () => {
           const entry = activeEntries.get(symptom.id);
@@ -173,7 +186,7 @@ function categoryRow(category) {
       },
     },
   }, category.name, el('span', { class: 'mr-1 size-3 shrink-0 rotate-45 border-r-2 border-b-2 border-muted transition-transform group-aria-expanded:-rotate-135', 'aria-hidden': 'true' }));
-  return el('li', { class: 'border-b border-line' }, button, list);
+  return el('li', { class: 'border-b border-line', 'data-id': category.id }, button, list);
 }
 
 // The sheet for logging a symptom, or adding a rating to one that is active
@@ -361,7 +374,7 @@ nameForm.addEventListener('submit', async (event) => {
   }
   if (nameOpener === opener) {
     onName = action;
-    input.focus();
+    input.focus({ preventScroll: true });
   }
 });
 
@@ -381,8 +394,8 @@ document.getElementById('add-category').addEventListener('click', (event) => ask
   action: async (name) => {
     const existing = categories.find(sameName(name));
     const category = existing ?? await save('categories', { name });
-    openSection('categories');
     await showCategory(category.id);
+    showPlace('categories', category.id);
     toast(existing ? `${category.name} is already there` : `${category.name} added`);
   },
 }));
@@ -394,9 +407,10 @@ document.getElementById('add-symptom').addEventListener('click', (event) => askN
   action: async (name, categoryId) => {
     const group = categoryId ? categories.find(({ id }) => id === categoryId).symptoms : uncategorized;
     const existing = group.find(sameName(name));
-    if (!existing) await save('symptoms', { name, categoryId });
-    openSection('symptoms');
+    const symptom = existing ?? await save('symptoms', { name, categoryId });
+    // One with a category is shown there. It is in the Symptoms list too.
     await (categoryId ? showCategory(categoryId) : showLog());
+    showPlace(categoryId ? 'categories' : 'symptoms', symptom.id);
     toast(existing ? `${existing.name} is already there` : `${name} added`);
   },
 }));
