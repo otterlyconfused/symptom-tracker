@@ -102,7 +102,8 @@ onTap('export-save', async () => {
   else await shareFile(makeSpreadsheet(entries), 'export', 'csv', 'text/csv');
 });
 
-document.getElementById('import-file').addEventListener('change', async (event) => {
+// Import, and Restore From Backup on the My Data page, do the same thing.
+async function importFrom(event) {
   const input = event.target;
   const [file] = input.files;
   if (!file) return;
@@ -117,4 +118,5 @@ document.getElementById('import-file').addEventListener('change', async (event) 
   } finally {
     input.value = '';
   }
-});
+}
+for (const input of document.querySelectorAll('[data-import]')) input.addEventListener('change', importFrom);
