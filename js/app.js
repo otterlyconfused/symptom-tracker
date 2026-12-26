@@ -47,6 +47,17 @@ function currentPage() {
   return Object.hasOwn(PAGES, name) ? name : 'home';
 }
 
+// On the home page the menu is a list that drops down under the affirmation. Other pages have the
+// button in the corner, and the menu slides in from the side.
+const menu = document.getElementById('menu');
+const menuButton = document.getElementById('menu-open');
+const homeMenu = document.getElementById('home-menu');
+document.getElementById('home-links').append(menu.querySelector('nav ul').cloneNode(true));
+
+function openHomeMenu(isOpen) {
+  homeMenu.setAttribute('aria-expanded', String(isOpen));
+}
+
 function showPage() {
   const name = currentPage();
   for (const dialog of document.querySelectorAll('dialog[open]')) {
@@ -56,6 +67,8 @@ function showPage() {
   for (const section of document.querySelectorAll('[data-page]')) section.hidden = section.dataset.page !== name;
   const back = document.getElementById('back');
   back.hidden = name === 'home';
+  menuButton.hidden = name === 'home';
+  openHomeMenu(false);
   back.href = `#${OPENED_FROM[name] ?? ''}`;
   scrollTo(0, 0);
   refresh();
@@ -78,8 +91,8 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) refresh();
 });
 
-const menu = document.getElementById('menu');
-document.getElementById('menu-open').addEventListener('click', () => menu.showModal());
+homeMenu.addEventListener('click', () => openHomeMenu(homeMenu.getAttribute('aria-expanded') === 'false'));
+menuButton.addEventListener('click', () => menu.showModal());
 menu.addEventListener('click', (event) => {
   // The dialog itself is only hit when the tap lands outside the panel.
   if (event.target === menu || event.target.closest('a, button')) slideShut(menu);

@@ -149,6 +149,25 @@
   }
 }
 
+/* A list that opens downward, right after the button that opens it. What is under it moves down to make room. */
+@utility drop-down {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.3s ease-out, visibility 0.3s;
+  & > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+  [aria-expanded="true"] + & {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 @utility bg-paint {
   background-image: var(--paint);
   background-size: 500px 1000px;
