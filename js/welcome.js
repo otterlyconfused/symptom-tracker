@@ -47,7 +47,8 @@ export async function drawMessage(svg, message) {
   // The line can only be measured in its own font.
   await document.fonts.load('200px "Great Vibes"', message).catch(() => {});
   const { x: left, y: top, height } = svg.viewBox.baseVal;
-  const width = Math.max(MIN_WIDTH, 91 + line.getComputedTextLength() + END_SPACE);
+  // Safari's getComputedTextLength() leaves out the word spacing, which cuts off the end.
+  const width = Math.max(MIN_WIDTH, 91 + line.getBBox().width + END_SPACE);
   svg.setAttribute('viewBox', `${left} ${top} ${Math.ceil(width)} ${height}`);
 }
 

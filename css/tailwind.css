@@ -116,6 +116,39 @@
   }
 }
 
+/* How the menu and the log sheet slide open. js/dom.js slides them shut. The positions are written out, because
+   Safari jumps straight to the end when they come from variables, as Tailwind's own classes do. */
+@utility slide-from-right {
+  translate: 100% 0;
+  &[open] {
+    translate: 0 0;
+    transition: translate 0.3s ease-out;
+    @starting-style {
+      translate: 100% 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &[open] {
+      transition: none;
+    }
+  }
+}
+@utility slide-from-bottom {
+  translate: 0 100%;
+  &[open] {
+    translate: 0 0;
+    transition: translate 0.3s ease-out;
+    @starting-style {
+      translate: 0 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &[open] {
+      transition: none;
+    }
+  }
+}
+
 @utility bg-paint {
   background-image: var(--paint);
   background-size: 500px 1000px;

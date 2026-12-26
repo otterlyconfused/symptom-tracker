@@ -57,6 +57,7 @@ Rules:
 - Use relative URLs (`js/app.js`, not `/js/app.js`). The live app is in a subfolder.
 - Libraries are fine when they save real work, such as charts. Save a copy in `vendor/`; never load from a CDN.
 - Only Safari on current iOS matters, so use modern web features freely.
+- Safari and Chrome differ, and a Chrome preview hides it. Check anything that moves or is measured in WebKit too. Two known cases: Safari doesn't slide a dialog as it closes, so close the menu and the log sheet with `slideShut` (`js/dom.js`), and its `getComputedTextLength()` leaves out word spacing.
 
 ## App data
 

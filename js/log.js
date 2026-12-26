@@ -1,5 +1,5 @@
 import { getAll, remove, save, updateSymptom } from './db.js';
-import { el, toast } from './dom.js';
+import { el, slideShut, toast } from './dom.js';
 import { RATINGS, ratingsOf } from './ratings.js';
 import { closeOnSwipeDown } from './swipe.js';
 import { dateValue, isActive, minuteOf, offsetAt, readWhen, setWhen, timeValue, typeOver } from './when.js';
@@ -296,7 +296,7 @@ form.addEventListener('submit', async (event) => {
   button.disabled = true;
   try {
     await save('entries', record);
-    sheet.close();
+    slideShut(sheet);
     toast(entry ? `${entry.name} updated` : `${symptom.name} saved`);
     await onSaved();
   } catch (error) {
@@ -305,7 +305,7 @@ form.addEventListener('submit', async (event) => {
   }
 });
 
-document.getElementById('entry-cancel').addEventListener('click', () => sheet.close());
+document.getElementById('entry-cancel').addEventListener('click', () => slideShut(sheet));
 closeOnSwipeDown(sheet);
 
 // Adding symptoms and categories

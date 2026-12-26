@@ -1,3 +1,5 @@
+import { slideShut } from './dom.js';
+
 // Lets a sheet at the bottom of the screen be swiped down to close it. The swipe has to
 // start at the top of the sheet, where its title is, and the sheet follows the finger.
 // Anywhere else, swiping only scrolls.
@@ -47,8 +49,8 @@ export function closeOnSwipeDown(sheet) {
     if (!start?.dragging) return;
     const speed = distance / Math.max(1, event.timeStamp - start.at);
     const isClosing = distance > FAR || (distance > 40 && speed > FAST);
+    if (isClosing) slideShut(sheet); // starts from where the finger left it
     settle();
-    if (isClosing) sheet.close();
   });
 
   sheet.addEventListener('touchcancel', settle);

@@ -1,6 +1,7 @@
 import { showActive } from './active.js';
 import { showCorrelations } from './correlations.js';
 import { showData } from './data.js';
+import { slideShut } from './dom.js';
 import { showHistory } from './history.js';
 import { showNewNote, showPastEntries } from './journal.js';
 import { showLog } from './log.js';
@@ -48,7 +49,10 @@ function currentPage() {
 
 function showPage() {
   const name = currentPage();
-  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+  for (const dialog of document.querySelectorAll('dialog[open]')) {
+    if (dialog.id === 'menu' || dialog.id === 'entry-sheet') slideShut(dialog);
+    else dialog.close();
+  }
   for (const section of document.querySelectorAll('[data-page]')) section.hidden = section.dataset.page !== name;
   const back = document.getElementById('back');
   back.hidden = name === 'home';
@@ -78,7 +82,7 @@ const menu = document.getElementById('menu');
 document.getElementById('menu-open').addEventListener('click', () => menu.showModal());
 menu.addEventListener('click', (event) => {
   // The dialog itself is only hit when the tap lands outside the panel.
-  if (event.target === menu || event.target.closest('a, button')) menu.close();
+  if (event.target === menu || event.target.closest('a, button')) slideShut(menu);
 });
 
 if ('serviceWorker' in navigator) {
