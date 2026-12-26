@@ -51,7 +51,7 @@ export function readBackup(text) {
   return data;
 }
 
-// One row per entry, for reading in a spreadsheet. It can't be imported again.
+// One row per entry, for reading in a spreadsheet. It can’t be restored from.
 export function makeSpreadsheet(entries) {
   const cell = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
   const rows = [...entries]
@@ -102,21 +102,19 @@ onTap('export-save', async () => {
   else await shareFile(makeSpreadsheet(entries), 'export', 'csv', 'text/csv');
 });
 
-// Import, and Restore From Backup on the My Data page, do the same thing.
-async function importFrom(event) {
+document.getElementById('restore-file').addEventListener('change', async (event) => {
   const input = event.target;
   const [file] = input.files;
   if (!file) return;
   try {
     const { entries, other } = await merge(readBackup(await file.text()));
-    if (entries) toast(`Imported ${entries} ${entries === 1 ? 'entry' : 'entries'}`);
-    else toast(other ? 'Import finished' : 'Everything was already here');
+    if (entries) toast(`Restored ${entries} ${entries === 1 ? 'entry' : 'entries'}`);
+    else toast(other ? 'Backup restored' : 'Everything was already here');
     await showData();
   } catch (error) {
     console.error(error);
-    alert('That file couldn’t be imported. Nothing on your phone was changed.');
+    alert('That file couldn’t be restored. Nothing on your phone was changed.');
   } finally {
     input.value = '';
   }
-}
-for (const input of document.querySelectorAll('[data-import]')) input.addEventListener('change', importFrom);
+});

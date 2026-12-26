@@ -89,10 +89,6 @@
         <li class="border-b border-line last:border-0"><a href="#tables" class="flex min-h-16 items-center text-xl active:opacity-50">Tables</a></li>
         <li class="border-b border-line last:border-0"><a href="#data" class="flex min-h-16 items-center text-xl active:opacity-50">Backup And Export</a></li>
       </ul>
-      <label class="inline-flex min-h-12 items-center text-lg underline decoration-1 underline-offset-4 active:opacity-50 has-focus-visible:outline-2">
-        Restore From Backup
-        <input data-import type="file" accept=".json,application/json" class="sr-only">
-      </label>
     </section>
 
     <section data-page="correlations" hidden>
@@ -149,19 +145,15 @@
           <button id="backup-save" type="button" class="mt-1 min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50">Save a backup</button>
         </li>
         <li class="border-b border-line py-6 last:border-0">
-          <h2 class="text-xl">Import</h2>
-          <p class="mt-1 text-base text-muted">Brings back what’s in a backup. It never deletes anything.</p>
-          <label class="mt-1 inline-flex items-center min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50 has-focus-visible:outline-2">
-            Choose a backup
-            <input data-import type="file" accept=".json,application/json" class="sr-only">
-          </label>
-        </li>
-        <li class="border-b border-line py-6 last:border-0">
           <h2 class="text-xl">Export</h2>
           <p class="mt-1 text-base text-muted">A list of your entries that opens in Numbers or Excel, to read, print or share.</p>
           <button id="export-save" type="button" class="mt-1 min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50">Export a spreadsheet</button>
         </li>
       </ul>
+      <label class="inline-flex min-h-12 items-center text-lg underline decoration-1 underline-offset-4 active:opacity-50 has-focus-visible:outline-2">
+        Restore From Backup
+        <input id="restore-file" type="file" accept=".json,application/json" class="sr-only">
+      </label>
     </section>
   </main>
 
