@@ -86,11 +86,20 @@
       <h1 class="mt-2 text-3xl">Correlations</h1>
       <p class="mt-1 text-base text-muted">Within 2 hours of each other, past 30 days</p>
       <ul id="groups" class="mt-4"></ul>
+      <div id="same-day" class="mt-8" hidden>
+        <p class="text-base text-muted">On the same day, with your journal, past 30 days</p>
+        <ul id="day-groups" class="mt-4"></ul>
+      </div>
     </section>
 
     <section data-page="journal" hidden>
-      <h1 class="mt-2 text-3xl">Journalling</h1>
-      <p class="mt-4 text-lg text-muted">This page hasn’t been designed yet.</p>
+      <h1 class="sr-only">Journalling</h1>
+      <form id="note-form" class="mt-2">
+        <!-- Typed straight onto the page. The faded words go away as soon as it is tapped. -->
+        <textarea name="text" aria-label="Write An Entry" placeholder="Write An Entry" class="block field-sizing-content min-h-32 w-full resize-none bg-transparent text-lg leading-relaxed outline-none placeholder:text-muted focus:placeholder:text-transparent"></textarea>
+        <button type="submit" class="mt-1 min-h-12 text-lg underline decoration-1 underline-offset-4 active:opacity-50 disabled:opacity-35" hidden>Save</button>
+      </form>
+      <ul id="notes" class="mt-4"></ul>
     </section>
 
     <section data-page="graphs" hidden>

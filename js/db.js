@@ -7,8 +7,11 @@
 //               above is the latest one, and this may be missing), createdAt, updatedAt }
 // categories: { id, name, createdAt, updatedAt }
 // symptoms:   { id, name, categoryId, createdAt, updatedAt }
+// notes:      { id, text, date, time, utcOffset, ignored: [keys], createdAt, updatedAt }
 //
 // The ratings are explained in ratings.js.
+// Notes are the journal. What is noticed in one is worked out from its text each time (notice.js),
+// and never stored. ignored lists what the person said to leave out of that note.
 // Entries from before active symptoms existed have no active or end fields. They count as over.
 // category and categoryId are null for a symptom without a category.
 // The app comes with no categories or symptoms. The person adds them all.
@@ -19,8 +22,8 @@
 // Any change to the stores needs a new VERSION and a step in upgrade() that
 // keeps existing data.
 const NAME = 'symptom-tracker';
-const VERSION = 1;
-export const STORES = ['entries', 'categories', 'symptoms'];
+const VERSION = 2;
+export const STORES = ['entries', 'categories', 'symptoms', 'notes'];
 
 let opening;
 
@@ -50,6 +53,7 @@ function upgrade(db, oldVersion) {
     db.createObjectStore('categories', { keyPath: 'id' });
     db.createObjectStore('symptoms', { keyPath: 'id' });
   }
+  if (oldVersion < 2) db.createObjectStore('notes', { keyPath: 'id' });
 }
 
 // Runs work in one transaction, and resolves only once it is safely stored.

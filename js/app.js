@@ -2,6 +2,7 @@ import { showActive } from './active.js';
 import { showCorrelations } from './correlations.js';
 import { showData } from './data.js';
 import { showHistory } from './history.js';
+import { showJournal } from './journal.js';
 import { showLog } from './log.js';
 import './tables.js';
 import { drawMessage, messageFor } from './welcome.js';
@@ -15,7 +16,7 @@ const PAGES = {
   log: showLog,
   history: showHistory,
   correlations: showCorrelations,
-  journal: null,
+  journal: showJournal,
   graphs: null,
   tables: null,
   data: showData,

@@ -2,7 +2,7 @@ import { getAll, merge, STORES } from './db.js';
 import { toast } from './dom.js';
 import { findRating } from './ratings.js';
 
-const FORMAT = 1;
+const FORMAT = 2; // 2 added notes
 
 export async function showData() {
   const count = (await getAll('entries')).length;
@@ -23,11 +23,12 @@ export async function makeBackup() {
 export function readBackup(text) {
   const data = JSON.parse(text);
   if (data?.app !== 'symptom-tracker' || !(data.format >= 1 && data.format <= FORMAT)) throw new Error('Not a backup');
+  if (data.format < 2) data.notes = [];
   const isText = (value) => typeof value === 'string' && value !== '';
   const isTextOrNull = (value) => value === null || isText(value);
-  const isRecord = (record) => record && isText(record.id) && isText(record.name) && isText(record.createdAt) && isText(record.updatedAt);
+  const isRecord = (record) => record && isText(record.id) && isText(record.createdAt) && isText(record.updatedAt);
   const checks = {
-    entries: (record) => /^\d{4}-\d\d-\d\d$/.test(record.date) && /^\d\d:\d\d$/.test(record.time)
+    entries: (record) => isText(record.name) && /^\d{4}-\d\d-\d\d$/.test(record.date) && /^\d\d:\d\d$/.test(record.time)
       && isTextOrNull(record.category) && findRating(record.rating)
       // Backups made before active symptoms existed don't have these.
       && [undefined, true, false].includes(record.active)
@@ -37,8 +38,10 @@ export function readBackup(text) {
       && (record.ratings === undefined || (Array.isArray(record.ratings) && record.ratings.length > 0
         && record.ratings.every((item) => item && findRating(item.rating)
           && /^\d{4}-\d\d-\d\d$/.test(item.date) && /^\d\d:\d\d$/.test(item.time)))),
-    categories: () => true,
-    symptoms: (record) => isTextOrNull(record.categoryId),
+    categories: (record) => isText(record.name),
+    symptoms: (record) => isText(record.name) && isTextOrNull(record.categoryId),
+    notes: (record) => isText(record.text) && /^\d{4}-\d\d-\d\d$/.test(record.date) && /^\d\d:\d\d$/.test(record.time)
+      && Array.isArray(record.ignored) && record.ignored.every(isText),
   };
   for (const name of STORES) {
     if (!Array.isArray(data[name]) || !data[name].every((record) => isRecord(record) && checks[name](record))) {
