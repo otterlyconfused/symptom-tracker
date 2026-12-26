@@ -80,7 +80,7 @@ export async function showCorrelations() {
   const groups = findGroups(pastMonth(entries), (id, kept) => names.get(id) ?? kept);
   document.getElementById('groups').replaceChildren(...(groups.length ? groups.map(({ names: members, count }) => (
     el('li', { class: 'border-b border-line py-4 last:border-0' },
-      el('p', { class: 'text-xl leading-snug wrap-anywhere' }, members.join(' + ')),
+      el('p', { class: 'text-xl leading-snug capitalize wrap-anywhere' }, members.join(' + ')),
       el('p', { class: 'mt-1 text-base text-muted' }, `${count} times`))
   )) : [el('li', { class: 'py-4 text-base text-muted' }, 'Nothing found yet. Keep logging.')]));
 }
