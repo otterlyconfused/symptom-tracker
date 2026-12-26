@@ -24,6 +24,7 @@ const BACKGROUNDS = {
   'Dusty Coral': { color: '#b76e65', texture: 0.22, also: ['Black', 'Navy Blue', 'White'] },
   'Deep Coral': { color: '#ae3f3f', texture: 0.27, also: ['Black', 'Navy Blue'] },
   Mulberry: { color: '#874a68', texture: 0.29 },
+  Lavender: { color: '#a3a2c8', texture: 0.18 },
   Taupe: { color: '#b5a397', texture: 0.18 },
   Raspberry: { color: '#5c0a30', texture: 0.49 },
   Plum: { color: '#3f123c', texture: 0.62 },
