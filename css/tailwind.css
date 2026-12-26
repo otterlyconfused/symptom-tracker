@@ -153,3 +153,17 @@
   background-image: var(--paint);
   background-size: 500px 1000px;
 }
+
+/* The paint behind the pages. It is a layer of its own that stays still while the page scrolls over it, because
+   iPhones ignore background-attachment: fixed. It reaches past the screen, so no edge shows when a page bounces. */
+@utility paint-behind {
+  &::before {
+    content: "";
+    position: fixed;
+    inset: -10rem 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--paint);
+    background-size: 500px 1000px;
+  }
+}

@@ -80,6 +80,7 @@ Entries exist only on the phone, in IndexedDB. There is no server copy, so losin
 
 ## Design basics
 
+- The background never moves. Only the text scrolls, over it, on every page (`paint-behind`; pages in a dialog scroll inside it, so `bg-paint` already stays still there).
 - Keep the whole app as simple and clean as possible. Show only what is needed at that moment, with few words, few options and no pop-ups on top of pop-ups. Before adding anything, look for something to leave out.
 - Design for a phone held in one hand. Keep content clear of the screen cutout and home bar with `env(safe-area-inset-*)`.
 - Logging must be quick and easy when someone feels unwell: few taps, large targets (at least 44px), little typing.
