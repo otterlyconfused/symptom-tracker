@@ -9,11 +9,25 @@
   font-display: block;
 }
 
-/* Only the light weight, which all the text uses. */
+/* All the text is light. Medium and bold are for the text thickness setting. */
 @font-face {
   font-family: "Open Sans";
   src: url("../vendor/open-sans/open-sans.woff2") format("woff2");
   font-weight: 300;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Open Sans";
+  src: url("../vendor/open-sans/open-sans-medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Open Sans";
+  src: url("../vendor/open-sans/open-sans-bold.woff2") format("woff2");
+  font-weight: 700;
   font-display: block;
 }
 

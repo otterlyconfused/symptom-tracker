@@ -28,6 +28,8 @@ const APP_FILES = [
   'js/when.js',
   'vendor/great-vibes/great-vibes.woff2',
   'vendor/open-sans/open-sans.woff2',
+  'vendor/open-sans/open-sans-medium.woff2',
+  'vendor/open-sans/open-sans-bold.woff2',
   'icons/icon-180.png',
   'icons/icon-192.png',
   'icons/icon-512.png',

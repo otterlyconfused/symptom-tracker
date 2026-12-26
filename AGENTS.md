@@ -44,7 +44,7 @@ Plain HTML and JavaScript modules, styled with Tailwind CSS v4. There is no pack
 - `scripts/build-css.sh`: builds the CSS. It downloads Tailwind into the gitignored `.tools/` folder the first time.
 - `sw.js`: offline support. Add every new app file to `APP_FILES`, or it may be missing offline.
 - `manifest.webmanifest`, `icons/`: Home Screen name and icon
-- `vendor/open-sans/`: the font for all other text (`font-sans`, the default), with its license
+- `vendor/open-sans/`: the font for all other text (`font-sans`, the default) in light, medium and bold, with its license
 - `vendor/great-vibes/`: the calligraphy font (`font-script`), used only for the daily affirmation, with its license. The affirmation is an SVG in `index.html`, because its first letter has a hand-drawn swirl that only fits some letters (see `js/welcome.js`).
 
 Rules:
@@ -81,7 +81,7 @@ Entries exist only on the phone, in IndexedDB. There is no server copy, so losin
 - Logging must be quick and easy when someone feels unwell: few taps, large targets (at least 44px), little typing.
 - Allow the phone's autocorrect, spell check and capitals wherever words are typed. Only dates and times turn autocorrect off.
 - Keep input text at 16px or larger, or iOS zooms in. Keep contrast readable. The Prussian blue look is the same in light and dark mode.
-- Use Open Sans Light (weight 300, the only weight stored) for all text: menus, buttons, labels, headings and entries. The calligraphy font is only for the daily affirmation.
+- Use Open Sans Light (weight 300) for all text: menus, buttons, labels, headings and entries. Medium (500) and Bold (700) are stored for the text thickness setting, which isn’t built yet. The calligraphy font is only for the daily affirmation.
 - Capitalize the first letter of every word in titles ("Add A Symptom"). For names the person typed, use the `capitalize` class and store the name as typed. The daily affirmation keeps its own capitals.
 - No button shapes, bubbles, pills or circles. Everything tappable is plain text: actions are underlined, list items are plain rows, and anything that opens a list has a down arrow instead of an underline. Only typing spaces have a box, except the journal, which is written straight onto the page. Dates and times are faded, underlined text that is typed over, with no picker (`plain-field`, read by `js/when.js`). Keep the tap area at least 44px high.
 - Graphs show patterns, not causes. The app doesn't diagnose or give medical advice.
