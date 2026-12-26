@@ -15,6 +15,7 @@ const PAGES = {
   ]),
   log: showLog,
   history: showHistory,
+  'my-data': null,
   correlations: showCorrelations,
   journal: null,
   'new-note': showNewNote,
@@ -25,7 +26,14 @@ const PAGES = {
 };
 
 // Pages that are opened from another page go back to it. The rest go back home.
-const OPENED_FROM = { 'new-note': 'journal', 'past-entries': 'journal' };
+const OPENED_FROM = {
+  'new-note': 'journal',
+  'past-entries': 'journal',
+  correlations: 'my-data',
+  graphs: 'my-data',
+  tables: 'my-data',
+  data: 'my-data',
+};
 
 function currentPage() {
   const name = location.hash.slice(1);
