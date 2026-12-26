@@ -2,7 +2,7 @@ import { showActive } from './active.js';
 import { showCorrelations } from './correlations.js';
 import { showData } from './data.js';
 import { showHistory } from './history.js';
-import { showJournal } from './journal.js';
+import { showNewNote, showPastEntries } from './journal.js';
 import { showLog } from './log.js';
 import './tables.js';
 import { drawMessage, messageFor } from './welcome.js';
@@ -16,11 +16,16 @@ const PAGES = {
   log: showLog,
   history: showHistory,
   correlations: showCorrelations,
-  journal: showJournal,
+  journal: null,
+  'new-note': showNewNote,
+  'past-entries': showPastEntries,
   graphs: null,
   tables: null,
   data: showData,
 };
+
+// Pages that are opened from another page go back to it. The rest go back home.
+const OPENED_FROM = { 'new-note': 'journal', 'past-entries': 'journal' };
 
 function currentPage() {
   const name = location.hash.slice(1);
@@ -31,7 +36,9 @@ function showPage() {
   const name = currentPage();
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
   for (const section of document.querySelectorAll('[data-page]')) section.hidden = section.dataset.page !== name;
-  document.getElementById('back').hidden = name === 'home';
+  const back = document.getElementById('back');
+  back.hidden = name === 'home';
+  back.href = `#${OPENED_FROM[name] ?? ''}`;
   scrollTo(0, 0);
   refresh();
 }
