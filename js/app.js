@@ -4,16 +4,20 @@ import { showData } from './data.js';
 import { showHistory } from './history.js';
 import { showNewNote, showPastEntries } from './journal.js';
 import { showLog } from './log.js';
+import { showOtter } from './otter.js';
 import { showSettings } from './settings.js';
 import './tables.js';
 import { drawMessage, messageFor } from './welcome.js';
 
 // Each page is a <section data-page> in index.html, opened by its #name.
 const PAGES = {
-  home: () => Promise.all([
-    drawMessage(document.getElementById('welcome'), messageFor(new Date())),
-    showActive(),
-  ]),
+  home: async () => {
+    await Promise.all([
+      drawMessage(document.getElementById('welcome'), messageFor(new Date())),
+      showActive(),
+    ]);
+    await showOtter();
+  },
   log: showLog,
   history: showHistory,
   'my-data': null,
