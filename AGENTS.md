@@ -43,7 +43,7 @@ Plain HTML and JavaScript modules, styled with Tailwind CSS v4. There is no pack
 - `css/styles.css`: generated. Never edit it by hand.
 - `scripts/build-css.sh`: builds the CSS. It downloads Tailwind into the gitignored `.tools/` folder the first time.
 - `sw.js`: offline support. Add every new app file to `APP_FILES`, or it may be missing offline.
-- `manifest.webmanifest`, `icons/`: Home Screen name and icon
+- `manifest.webmanifest`, `icons/`: Home Screen name and icon (the otter's face on the default blue)
 - `images/otter.webp`: the otter on the home page: each step of his wave, and his head, which `js/otter.js` draws on top
 - `vendor/open-sans/`: the font for all other text (`font-sans`, the default) in light, medium and bold, with its license
 - `vendor/noto-serif/`: the Serif choice in Settings, in the same three thicknesses, with its license. Optima comes with the iPhone.
