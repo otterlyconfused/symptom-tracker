@@ -3,11 +3,9 @@ import { dateValue } from './when.js';
 
 // A small sea otter that pops up in the bottom right corner of the home page the first time the
 // app is opened each day. He waves both paws twice, then stays still until the page is left.
-// images/otter.webp holds his body, right arm and head, side by side, as squares of the same size.
-const UNITS = 200; // the size of each square, in the units used below
-const WIDTH = 236, LEFT = 22; // with room at the sides for the wave
-const MIDDLE = 96;
-const SHOULDER = [134, 156];
+// images/otter.webp is a grid of 4 by 4 pictures: 15 steps of the wave, from paws in to paws out,
+// and then his head. His body and arms are one piece in each step, so nothing comes apart.
+const COLUMNS = 4, STEPS = 15, HEAD = 15;
 const RISE = 700, WAVE = 750, START = RISE + 200, END = START + WAVE * 2; // ms
 
 const home = document.querySelector('[data-page="home"]');
@@ -19,31 +17,14 @@ const ease = (t) => t * t * (3 - 2 * t);
 
 function draw(canvas, image, time) {
   const pen = canvas.getContext('2d');
-  const swing = Math.sin(clamp((time - START) / (END - START)) * Math.PI * 4);
-  const part = (index) => pen.drawImage(image, index * image.height, 0, image.height, image.height, 0, 0, UNITS, UNITS);
-  const arm = () => {
-    pen.save();
-    pen.translate(...SHOULDER);
-    pen.rotate(0.3 + swing * 0.22);
-    pen.translate(-SHOULDER[0], -SHOULDER[1]);
-    part(1);
-    pen.restore();
-  };
-  pen.setTransform(1, 0, 0, 1, 0, 0);
-  pen.clearRect(0, 0, canvas.width, canvas.height);
-  pen.imageSmoothingQuality = 'high';
-  pen.scale(canvas.height / UNITS, canvas.height / UNITS);
-  pen.translate(LEFT, (1 - ease(clamp(time / RISE))) * UNITS);
-  // His arms go in first, so the fur on his shoulders covers where they join.
-  arm();
-  // The other arm is its mirror image.
-  pen.save();
-  pen.translate(MIDDLE * 2, 0);
-  pen.scale(-1, 1);
-  arm();
-  pen.restore();
-  part(0);
-  part(2);
+  const { width, height } = canvas;
+  const swing = Math.sin(clamp((time - START) / (END - START)) * Math.PI * 4); // -1 is in, 1 is out
+  const top = Math.round((1 - ease(clamp(time / RISE))) * height);
+  pen.clearRect(0, 0, width, height);
+  for (const picture of [Math.round((swing + 1) / 2 * (STEPS - 1)), HEAD]) {
+    const x = (picture % COLUMNS) * width, y = Math.floor(picture / COLUMNS) * height;
+    pen.drawImage(image, x, y, width, height, 0, top, width, height);
+  }
 }
 
 function hide() {
@@ -71,8 +52,8 @@ export async function showOtter() {
     return;
   }
   const canvas = el('canvas', {
-    width: Math.round(image.height * WIDTH / UNITS),
-    height: image.height,
+    width: image.width / COLUMNS,
+    height: image.height / COLUMNS,
     role: 'img',
     'aria-label': 'A sea otter waving',
     class: 'pointer-events-none absolute right-1.5 bottom-0 h-[104px]',
