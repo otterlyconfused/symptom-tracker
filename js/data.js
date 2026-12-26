@@ -1,6 +1,7 @@
 import { getAll, merge, STORES } from './db.js';
 import { toast } from './dom.js';
 import { findRating } from './ratings.js';
+import { currentSettings, restoreSettings } from './settings.js';
 
 const FORMAT = 2; // 2 added notes
 
@@ -16,6 +17,7 @@ export async function makeBackup() {
     format: FORMAT,
     exportedAt: new Date().toISOString(),
     ...Object.fromEntries(STORES.map((name, i) => [name, stores[i]])),
+    settings: currentSettings(),
   };
 }
 
@@ -107,7 +109,9 @@ document.getElementById('restore-file').addEventListener('change', async (event)
   const [file] = input.files;
   if (!file) return;
   try {
-    const { entries, other } = await merge(readBackup(await file.text()));
+    const backup = readBackup(await file.text());
+    const { entries, other } = await merge(backup);
+    restoreSettings(backup.settings); // backups made before Settings existed don't have any
     if (entries) toast(`Restored ${entries} ${entries === 1 ? 'entry' : 'entries'}`);
     else toast(other ? 'Backup restored' : 'Everything was already here');
     await showData();

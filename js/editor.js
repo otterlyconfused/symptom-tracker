@@ -35,7 +35,7 @@ function whenFields(label, when, onChange) {
       if (typed) onChange(typed);
     });
   }
-  return { get, node: el('div', {}, el('p', { class: 'mt-5 text-lg text-muted' }, label), el('div', { class: 'flex gap-7' }, date, time)) };
+  return { get, node: el('div', {}, el('p', { class: 'mt-5 text-lg text-muted' }, label), el('div', { class: 'flex flex-wrap gap-x-7' }, date, time)) };
 }
 
 function open(entry, onSaved, isEnding) {

@@ -64,10 +64,11 @@ function symptomRow(symptom, category) {
     type: 'button', class: LINK, 'aria-label': `${text}: ${symptom.name}`, on: { click: action },
   }, text);
   const row = el('div', { 'data-id': symptom.id },
-    el('div', { class: 'flex items-center gap-2' },
+    // With large text, the options go under the name.
+    el('div', { class: 'flex flex-wrap items-center gap-x-2' },
       el('button', {
         type: 'button',
-        class: 'min-h-12 min-w-0 flex-1 text-left text-lg leading-snug capitalize wrap-anywhere active:opacity-50',
+        class: 'min-h-12 min-w-0 flex-[1_1_7.5rem] text-left text-lg leading-snug capitalize wrap-anywhere active:opacity-50',
         // One that is already active gets a new rating, so it isn't logged twice.
         on: { click: () => {
           const entry = activeEntries.get(symptom.id);
@@ -75,7 +76,7 @@ function symptomRow(symptom, category) {
           else openSheet({ symptom, category });
         } },
       }, symptom.name),
-      el('div', { class: '-mr-1.5 flex shrink-0 text-sm' },
+      el('div', { class: '-mr-1.5 ml-auto flex shrink-0 text-sm' },
         link('Rename', () => togglePanel(row, 'rename', () => renamePanel(symptom, category))),
         link('Edit', () => togglePanel(row, 'edit', () => editPanel(symptom, category))),
         link('Delete', () => deleteSymptom(symptom)))));

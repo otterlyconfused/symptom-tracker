@@ -4,6 +4,7 @@ import { showData } from './data.js';
 import { showHistory } from './history.js';
 import { showNewNote, showPastEntries } from './journal.js';
 import { showLog } from './log.js';
+import { showSettings } from './settings.js';
 import './tables.js';
 import { drawMessage, messageFor } from './welcome.js';
 
@@ -23,6 +24,7 @@ const PAGES = {
   graphs: null,
   tables: null,
   data: showData,
+  settings: showSettings,
 };
 
 // Pages that are opened from another page go back to it. The rest go back home.

@@ -22,19 +22,21 @@ export async function showActive() {
 function activeRow(entry) {
   const day = entry.date === dateValue(new Date()) ? '' : `${monthDay(entry.date)}, `;
   const row = el('li', { class: 'border-b border-line last:border-0' },
-    el('div', { class: 'flex min-h-17 items-center gap-5 py-2' },
-      el('div', { class: 'min-w-0 flex-1' },
+    // With large text, the buttons go under the name.
+    el('div', { class: 'flex min-h-17 flex-wrap items-center gap-x-5 py-2' },
+      el('div', { class: 'min-w-0 flex-[1_1_8rem]' },
         el('p', { class: 'text-xl leading-snug wrap-anywhere capitalize' }, entry.name),
         el('p', { class: 'text-base' }, `${entry.rating} · ${findRating(entry.rating).group}`),
         el('p', { class: 'text-base text-muted' }, `Started ${day}${timeName(entry.time)}`)),
-      el('button', {
-        type: 'button', class: LINK, 'aria-label': `Update: ${entry.name}`, on: { click: () => openUpdate(entry, showActive) },
-      }, 'Update'),
-      el('button', {
-        type: 'button',
-        class: `${LINK} min-w-11 text-right`,
-        'aria-label': `End: ${entry.name}`,
-        on: { click: () => openEnd(entry, showActive) },
-      }, 'End')));
+      el('div', { class: 'ml-auto flex shrink-0 gap-5' },
+        el('button', {
+          type: 'button', class: LINK, 'aria-label': `Update: ${entry.name}`, on: { click: () => openUpdate(entry, showActive) },
+        }, 'Update'),
+        el('button', {
+          type: 'button',
+          class: `${LINK} min-w-11 text-right`,
+          'aria-label': `End: ${entry.name}`,
+          on: { click: () => openEnd(entry, showActive) },
+        }, 'End'))));
   return row;
 }

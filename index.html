@@ -14,6 +14,10 @@
   <link rel="preload" href="vendor/great-vibes/great-vibes.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/open-sans/open-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
+  <script>
+    // The look chosen in Settings (js/settings.js), before anything is drawn.
+    try { document.documentElement.style.cssText = localStorage.getItem('look') ?? ''; } catch {}
+  </script>
   <script type="module" src="js/app.js"></script>
 </head>
 <body class="bg-surface bg-paint text-ink">
@@ -35,7 +39,7 @@
       <h1 class="mt-3">
         <!-- js/welcome.js fills this in. The swirl replaces the tip of the first
              letter's curl, which the mask hides. -->
-        <svg id="welcome" class="mx-auto w-full font-script" viewBox="0 -30 1600 300" role="img" font-size="200" word-spacing="38" fill="currentColor">
+        <svg id="welcome" class="mx-auto w-full font-script font-normal [-webkit-text-stroke:0]" viewBox="0 -30 1600 300" role="img" font-size="200" word-spacing="38" fill="currentColor">
           <mask id="tip" maskUnits="userSpaceOnUse" x="-100" y="-100" width="3000" height="700">
             <path fill="#fff" d="M-100-100H2900V600H-100Z"/>
             <path id="tip-box" class="curl" fill="#000"/>
@@ -155,9 +159,38 @@
         <input id="restore-file" type="file" accept=".json,application/json" class="sr-only">
       </label>
     </section>
+
+    <section data-page="settings" hidden>
+      <h1 class="mt-2 text-3xl">Settings</h1>
+      <div class="border-b border-line py-4 last:border-0">
+        <h2 class="text-xl">Text Size</h2>
+        <div id="size-options" class="flex flex-wrap gap-x-7"></div>
+      </div>
+      <div class="border-b border-line py-4 last:border-0">
+        <h2 class="text-xl">Font</h2>
+        <div id="font-options" class="flex flex-wrap gap-x-7"></div>
+      </div>
+      <div class="border-b border-line py-4 last:border-0">
+        <h2 class="text-xl">Text Thickness</h2>
+        <div id="thickness-options" class="flex flex-wrap gap-x-7"></div>
+      </div>
+      <div class="border-b border-line py-4 last:border-0">
+        <h2><button id="background-toggle" type="button" aria-expanded="false" aria-controls="background-list" class="group flex min-h-12 items-center gap-3 text-xl active:opacity-50">Background<span class="size-2.5 shrink-0 -translate-y-0.5 rotate-45 border-r-2 border-b-2 border-muted transition-transform group-aria-expanded:translate-y-0.5 group-aria-expanded:-rotate-135" aria-hidden="true"></span></button></h2>
+        <div id="background-list" hidden></div>
+      </div>
+      <div class="border-b border-line py-4 last:border-0">
+        <h2 class="text-xl">Text Color</h2>
+        <div id="ink-list"></div>
+        <p class="mt-1 text-base text-muted">Colors that would be too hard to read on this background are hidden.</p>
+      </div>
+      <div class="border-b border-line py-4 last:border-0">
+        <h2 class="text-xl">Paint Texture</h2>
+        <div id="texture-options" class="flex flex-wrap gap-x-7"></div>
+      </div>
+    </section>
   </main>
 
-  <dialog id="menu" aria-label="Menu" class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-77 max-w-none translate-x-full border-l border-line bg-surface bg-paint text-ink shadow-2xl transition-all transition-discrete duration-300 backdrop:bg-black/70 open:translate-x-0 motion-reduce:transition-none starting:open:translate-x-full">
+  <dialog id="menu" aria-label="Menu" class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-77 max-w-[85vw] translate-x-full border-l border-line bg-surface bg-paint text-ink shadow-2xl transition-all transition-discrete duration-300 backdrop:bg-black/70 open:translate-x-0 motion-reduce:transition-none starting:open:translate-x-full">
     <div class="h-full overflow-y-auto p-safe">
       <div class="-mt-3 flex justify-end">
         <button type="button" aria-label="Close menu" class="-mr-2 grid size-12 place-items-center active:opacity-50">
@@ -172,6 +205,7 @@
           <li class="border-b border-line last:border-0"><a href="#history" class="flex min-h-16 items-center text-xl active:opacity-50">Historical Symptoms</a></li>
           <li class="border-b border-line last:border-0"><a href="#journal" class="flex min-h-16 items-center text-xl active:opacity-50">Journalling</a></li>
           <li class="border-b border-line last:border-0"><a href="#my-data" class="flex min-h-16 items-center text-xl active:opacity-50">My Data</a></li>
+          <li class="border-b border-line last:border-0"><a href="#settings" class="flex min-h-16 items-center text-xl active:opacity-50">Settings</a></li>
         </ul>
       </nav>
     </div>
